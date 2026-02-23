@@ -12,7 +12,7 @@ export interface SidebarProps {
 export const Sidebar = ({ row, classes }: SidebarProps) => {
   return (
     <div className={clsx("TlTimeline-sidebar", classes?.sidebar)}>
-      {`Row ${row.id}`}
+      {`Subrow`}
     </div>
   );
 };

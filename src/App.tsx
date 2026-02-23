@@ -15,7 +15,7 @@ const DEFAULT_RANGE_HOUR: Range = {
   start: subHours(new Date(), 5).getTime(),
   end: addHours(new Date(), 5).getTime(),
 };
-const ROWS = generateRows(2);
+const ROWS = generateRows(4);
 const ITEMS = generateItems(
   500,
   {

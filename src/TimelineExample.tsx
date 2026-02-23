@@ -1,4 +1,5 @@
 import React from "react";
+import { hoursToMilliseconds, max } from "date-fns";
 
 import { TimeCursor } from "./components/timeCursor/timeCursor";
 import { TimeAxis } from "./components/timelineAxis/timeAxis/timeAxis";
@@ -14,6 +15,12 @@ import { useTimelineBehavior } from "./hooks/useTimelineBehavior";
 import { useVisibleTimelineItems } from "./hooks/useVisibleTimelineItems";
 import type { ItemDefinition, RowDefinition } from "./types";
 import { Timeline } from "./components/timeline/timeline";
+import { TimeGridLines } from "./components/timeGridLines/TimeGridLines";
+
+const GRID_LINE_DEFINITIONS = [
+  { value: hoursToMilliseconds(1), minRangeSize: hoursToMilliseconds(0), maxRangeSize: hoursToMilliseconds(24) },
+  { value: hoursToMilliseconds(6), minRangeSize: hoursToMilliseconds(0),maxRangeSize: hoursToMilliseconds(24)  },
+];
 
 export interface TimelineProps {
   rows: RowDefinition[];
@@ -42,6 +49,7 @@ export const TimelineExample = ({ rows, items }: TimelineProps) => {
           ignoreRefs={row.id === rowIdWithMostVisibleLanes}
           subrowHeight={60}
         >
+          <TimeGridLines gridLineDefinitions={GRID_LINE_DEFINITIONS} />
           {subrowsByRow[row.id]?.map((subrowItems, laneIndex) => (
             <Subrow key={`${row.id}-lane-${laneIndex}`}>
               {subrowItems.map((item) => (

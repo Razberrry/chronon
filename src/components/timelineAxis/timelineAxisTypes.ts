@@ -7,13 +7,19 @@ export interface BasicLabelDefinition {
   minRangeSize?: number;
 }
 
-export interface MarkerDefinition extends BasicLabelDefinition {
+export interface GridLineDefinition extends BasicLabelDefinition {
   value: number;
+}
+
+export interface MarkerDefinition extends GridLineDefinition {
   render: MarkerRenderer;
 }
 
-export interface Marker {
+export interface GridLine {
   sideDelta: number;
-  render: MarkerRenderer;
   date: Date;
+}
+
+export interface Marker extends GridLine {
+  render: MarkerRenderer;
 }

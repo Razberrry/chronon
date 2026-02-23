@@ -11,5 +11,5 @@
 .TlTimeline-timeAxis {
   position: relative;
   flex: 1 1 auto;
-  height: fit-content;
+  height: 20px;
 }

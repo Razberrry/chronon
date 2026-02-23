@@ -1,7 +1,7 @@
 import { minutesToMilliseconds } from "date-fns";
 import { orderBy, last } from "es-toolkit/array";
 import { range } from "es-toolkit/math";
-import { Marker, MarkerDefinition } from "./timelineAxisTypes";
+import { GridLine, GridLineDefinition, Marker, MarkerDefinition } from "./timelineAxisTypes";
 
 const isTimestampWithinVisibleRange = (
   timestampMilliseconds: number,
@@ -11,28 +11,30 @@ const isTimestampWithinVisibleRange = (
   timestampMilliseconds >= visibleRangeStartMilliseconds &&
   timestampMilliseconds <= visibleRangeEndMilliseconds;
 
-export const computeMarkers = (
-  markerDefinitions: MarkerDefinition[],
+type PositionWithDefinition = GridLine & { definition: GridLineDefinition };
+
+const computePositions = (
+  definitions: GridLineDefinition[],
   visibleRangeStartMilliseconds: number,
   visibleRangeEndMilliseconds: number,
   convertMillisecondsToPixels: (milliseconds: number) => number
-): Marker[] => {
+): PositionWithDefinition[] => {
   const visibleRangeMilliseconds =
     visibleRangeEndMilliseconds - visibleRangeStartMilliseconds;
 
   if (
-    !markerDefinitions?.length ||
+    !definitions?.length ||
     !Number.isFinite(visibleRangeMilliseconds) ||
     visibleRangeMilliseconds <= 0
   ) {
     return [];
   }
 
-  const applicableDefinitions: MarkerDefinition[] = orderBy(
-    markerDefinitions,
+  const applicableDefinitions: GridLineDefinition[] = orderBy(
+    definitions,
     ["value"],
     ["desc"]
-  ).filter((definition: MarkerDefinition) => {
+  ).filter((definition: GridLineDefinition) => {
     const isWithinMax =
       definition.maxRangeSize == null ||
       visibleRangeMilliseconds < definition.maxRangeSize;
@@ -65,7 +67,7 @@ export const computeMarkers = (
     stepMilliseconds
   );
 
-  return timestamps.reduce<Marker[]>((markers: Marker[], timestamp: number) => {
+  return timestamps.reduce<PositionWithDefinition[]>((positions, timestamp) => {
     if (
       !isTimestampWithinVisibleRange(
         timestamp,
@@ -73,25 +75,47 @@ export const computeMarkers = (
         visibleRangeEndMilliseconds
       )
     ) {
-      return markers;
+      return positions;
     }
 
     const activeDefinition = applicableDefinitions.find(
-      (markerDefinition: MarkerDefinition) =>
-        (timestamp - timezoneOffsetMilliseconds) % markerDefinition.value === 0
+      (definition: GridLineDefinition) =>
+        (timestamp - timezoneOffsetMilliseconds) % definition.value === 0
     );
 
-    if (activeDefinition?.render) {
-      const date = new Date(timestamp);
-      markers.push({
+    if (activeDefinition) {
+      positions.push({
         sideDelta: convertMillisecondsToPixels(
           timestamp - visibleRangeStartMilliseconds
         ),
-        render: activeDefinition.render,
-        date,
+        date: new Date(timestamp),
+        definition: activeDefinition,
       });
     }
 
-    return markers;
+    return positions;
   }, []);
 };
+
+export const computeGridLines = (
+  definitions: GridLineDefinition[],
+  visibleRangeStartMilliseconds: number,
+  visibleRangeEndMilliseconds: number,
+  convertMillisecondsToPixels: (milliseconds: number) => number
+): GridLine[] =>
+  computePositions(definitions, visibleRangeStartMilliseconds, visibleRangeEndMilliseconds, convertMillisecondsToPixels)
+    .map(({ sideDelta, date }) => ({ sideDelta, date }));
+
+export const computeMarkers = (
+  markerDefinitions: MarkerDefinition[],
+  visibleRangeStartMilliseconds: number,
+  visibleRangeEndMilliseconds: number,
+  convertMillisecondsToPixels: (milliseconds: number) => number
+): Marker[] =>
+  computePositions(markerDefinitions, visibleRangeStartMilliseconds, visibleRangeEndMilliseconds, convertMillisecondsToPixels)
+    .filter(({ definition }) => (definition as MarkerDefinition).render != null)
+    .map(({ sideDelta, date, definition }) => ({
+      sideDelta,
+      date,
+      render: (definition as MarkerDefinition).render,
+    }));
