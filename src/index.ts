@@ -14,12 +14,14 @@ export { Sidebar } from "./components/sidebar/Sidebar";
 export type { SidebarProps } from "./components/sidebar/Sidebar";
 export { Subrow } from "./components/subrow/Subrow";
 export type { SubrowProps } from "./components/subrow/Subrow";
-export { Timeline } from "./components/timeline/timeline";
+export { Timeline } from "./components/timeline/Timeline";
 
-export { TimeCursor } from "./components/timeCursor/timeCursor";
-export type { TimeCursorProps } from "./components/timeCursor/timeCursor";
-export { TimeAxis } from "./components/timelineAxis/timeAxis/timeAxis";
-export type { TimeAxisProps } from "./components/timelineAxis/timeAxis/timeAxis";
+export { TimeCursor } from "./components/timeCursor/TimeCursor";
+export type { TimeCursorProps } from "./components/timeCursor/TimeCursor";
+export { TimeGridLines } from "./components/timeGridLines/TimeGridLines";
+export type { TimeGridLinesProps } from "./components/timeGridLines/TimeGridLines";
+export { TimeAxis } from "./components/timelineAxis/timeAxis/TimeAxis";
+export type { TimeAxisProps } from "./components/timelineAxis/timeAxis/TimeAxis";
 export * from "./components/timelineAxis/timelineAxisTypes";
 export * from "./components/timelineAxis/timelineAxisHelpers";
 export {

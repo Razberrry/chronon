@@ -178,16 +178,22 @@ function TimelineInteractions() {
 
 Then render `<TimelineInteractions />` inside your provider.
 
-## Time axis + cursor
+## Time axis + cursor + grid lines
 
 ```tsx
 import React from "react";
 import {
+  TimeGridLines,
   TimeAxis,
   TimeCursor,
   TIME_AXIS_MARKERS,
   HOUR_AXIS_MARKERS,
+  type GridLineDefinition,
 } from "chronon-timeline";
+
+const GRID_LINE_DEFINITIONS: GridLineDefinition[] = [
+  { value: 60 * 60 * 1000, minRangeSize: 0, maxRangeSize: 24 * 60 * 60 * 1000 },
+];
 
 export function Overlay() {
   return (
@@ -195,10 +201,13 @@ export function Overlay() {
       <TimeCursor at={new Date()} />
       <TimeAxis timeAxisMarkers={HOUR_AXIS_MARKERS} />
       <TimeAxis timeAxisMarkers={TIME_AXIS_MARKERS} />
+      <TimeGridLines gridLineDefinitions={GRID_LINE_DEFINITIONS} />
     </>
   );
 }
 ```
+
+`TimeGridLines` uses `gridLineDefinitions` (`GridLineDefinition[]`) to decide where to draw vertical lines based on the visible range.
 
 ## Styling
 
