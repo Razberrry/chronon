@@ -184,9 +184,25 @@ A child can also be your own component with several rows inside, such as a colla
 
 - Give every child a stable `key`.
 - The scrollable parent needs a limited height (`height`, `maxHeight` or flex). If it grows to fit its content, every child counts as visible and gets mounted.
-- State inside a child is lost when it scrolls far enough away to unmount. Keep state such as open/closed above the list.
+- State inside a child is lost when it scrolls far enough away to unmount. Use `useLazyListState` for state that should survive, such as open/closed.
 - Give every sidebar the same width, so all rows line up with the time axis.
 - Pass `classes={{ content }}` to each `Row` to control its height. Without it, `Row` uses its default height of 400px.
+
+### State that survives scrolling: `useLazyListState`
+
+It works like `useState`, but `LazyList` keeps the value while the child is unmounted:
+
+```tsx
+function Group({ group }: { group: GroupData }) {
+  const [isOpen, setIsOpen] = useLazyListState(false);
+  // ...
+}
+```
+
+- The value belongs to the `LazyList` child the component is in, found by that child's `key`.
+- For more than one value per child, pass a name: `useLazyListState(0, "page")`.
+- Outside a `LazyList` it behaves like `useState`.
+- Values reset when the `LazyList` itself unmounts.
 
 `VirtualizedRow` is different: it virtualizes the lanes inside a single row.
 
