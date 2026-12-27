@@ -14,6 +14,8 @@ export { default as Row } from "./components/Row/row";
 export type { RowProps } from "./components/Row/row";
 export { default as VirtualizedRow } from "./components/Row/virtualizedRow";
 export type { VirtualizedRowProps } from "./components/Row/virtualizedRow";
+export { default as LazyList } from "./components/lazyList/LazyList";
+export type { LazyListProps } from "./components/lazyList/LazyList";
 export { default as Sidebar } from "./components/sidebar/Sidebar";
 export type { SidebarProps } from "./components/sidebar/Sidebar";
 export { default as Subrow } from "./components/subrow/Subrow";

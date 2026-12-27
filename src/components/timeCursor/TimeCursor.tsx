@@ -11,12 +11,16 @@ export interface TimeCursorProps {
 }
 
 const TimeCursor = ({ at, classes }: TimeCursorProps) => {
-  const { range, direction, sidebarWidth, spanToPixels } = useTimelineContext();
+  const { range, direction, sidebarWidth, viewportWidth, spanToPixels } =
+    useTimelineContext();
 
   const time = at?.getTime();
   // Written so that an invalid date (NaN) counts as not visible.
   const isVisible =
-    time !== undefined && time > range.start && time < range.end;
+    viewportWidth > 0 &&
+    time !== undefined &&
+    time > range.start &&
+    time < range.end;
   if (!isVisible) return null;
 
   const side = direction === "rtl" ? "right" : "left";

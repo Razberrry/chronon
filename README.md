@@ -154,6 +154,42 @@ export function MyTimeline({
 }
 ```
 
+## Long lists: `LazyList`
+
+`LazyList` only mounts the children near the visible area, so pan/zoom stays fast with thousands of rows. Put it inside `Timeline` and wrap whatever repeats. It follows the nearest scrollable parent, or the page if there is none:
+
+```tsx
+<Timeline dir="ltr">
+  <div style={{ maxHeight: 400, overflowY: "auto" }}>
+    <LazyList>
+      {rows.map((row) => (
+        <Row key={row.id} sidebar={<div style={{ width: 160 }}>{row.title}</div>}>
+          {/* items */}
+        </Row>
+      ))}
+    </LazyList>
+  </div>
+</Timeline>
+```
+
+A child can also be your own component with several rows inside, such as a collapsible group. The whole group mounts and unmounts together:
+
+```tsx
+<LazyList>
+  {groups.map((group) => (
+    <Group key={group.id} group={group} />
+  ))}
+</LazyList>
+```
+
+- Give every child a stable `key`.
+- The scrollable parent needs a limited height (`height`, `maxHeight` or flex). If it grows to fit its content, every child counts as visible and gets mounted.
+- State inside a child is lost when it scrolls far enough away to unmount. Keep state such as open/closed above the list.
+- Give every sidebar the same width, so all rows line up with the time axis.
+- Pass `classes={{ content }}` to each `Row` to control its height. Without it, `Row` uses its default height of 400px.
+
+`VirtualizedRow` is different: it virtualizes the lanes inside a single row.
+
 ## Interaction (mouse pan + wheel zoom)
 
 Call `useTimelineBehavior()` somewhere inside your `TimelineContextProvider` tree (it attaches listeners to the timeline element).
@@ -215,7 +251,7 @@ export function RowWithGridLines({ children }: { children: React.ReactNode }) {
 }
 ```
 
-`TimeGridLines` uses `gridLineDefinitions` (`GridLineDefinition[]`) to decide where to draw vertical lines based on the visible range.
+`TimeGridLines` uses `gridLineDefinitions` (`GridLineDefinition[]`) to decide where to draw vertical lines based on the visible range. Render it inside a `Row`: lines are positioned relative to the row content, so placing it directly in `Timeline` shifts them by the sidebar width.
 
 `HOUR_AXIS_MARKERS` only shows labels for ranges between 30 minutes and 2 hours; its axis is empty otherwise. To choose the language of weekday names, use `createTimeAxisMarkers({ locale: "en" })` and `createHourAxisMarkers({ locale: "en" })`. Call them outside your component, so the markers aren't rebuilt on every render.
 
@@ -256,6 +292,7 @@ The package also exports helpers for generating and grouping items/rows:
 - Day labels and grid lines follow local time across clock changes, and every grid line definition is drawn.
 - `Sidebar` shows the row's id, or its children, instead of the word "Subrow", and is 5rem wide by default.
 - `useItemWrapper` is now called `useSimpleItem`. The old name still works.
+- `LazyList` mounts only the rows near the visible area.
 - `react-virtuoso` is installed automatically, so you no longer need to add it yourself.
 - `require("chronon-timeline")` works, and React is no longer partly bundled.
 - `Item` has an extra `TlTimeline-itemOffset` element around `TlTimeline-itemContent`. CSS that relies on the exact nesting may need updating. When an item is partly offscreen, `classes.content` now covers only its visible part.

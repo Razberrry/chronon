@@ -21,6 +21,16 @@ export const useTimelineGeometry = (): TimelineGeometry => {
   // Includes padding and border: it is the space the sidebar takes in a row.
   const sidebar = useElementWidth("border-box");
 
+  // Kept while no row is mounted, such as when a list suspends, so that the
+  // axis doesn't jump.
+  const widthsRef = useRef({ viewportWidth: 0, sidebarWidth: 0 });
+  if (viewport.width !== undefined) {
+    widthsRef.current = {
+      viewportWidth: viewport.width,
+      sidebarWidth: sidebar.width ?? 0,
+    };
+  }
+
   return {
     timelineRef,
     timelineElement,
@@ -28,11 +38,10 @@ export const useTimelineGeometry = (): TimelineGeometry => {
     viewportRef: viewport.ref,
     setViewportRef: viewport.setRef,
     registerViewport: viewport.register,
-    viewportWidth: viewport.width ?? 0,
     sidebarRef: sidebar.ref,
     setSidebarRef: sidebar.setRef,
     registerSidebar: sidebar.register,
-    sidebarWidth: sidebar.width ?? 0,
+    ...widthsRef.current,
     direction,
     setDirection,
     directionSign: direction === "rtl" ? -1 : 1,
