@@ -1,13 +1,13 @@
 import "./index.css";
-import { addHours, parseISO, subHours } from "date-fns";
+import { addDays, addHours, subDays, subHours } from "date-fns";
 import { useState } from "react";
 import {
   TimelineContextProvider,
   generateItems,
   generateRows,
   useTimeline,
-} from ".";
-import type { Range } from ".";
+} from "../src";
+import type { Range } from "../src";
 import { TimelineExample } from "./TimelineExample";
 import React from "react";
 
@@ -19,8 +19,8 @@ const ROWS = generateRows(4);
 const ITEMS = generateItems(
   500,
   {
-    start: parseISO("2025-11-01").getTime(),
-    end: parseISO("2025-12-05").getTime(),
+    start: subDays(new Date(), 17).getTime(),
+    end: addDays(new Date(), 17).getTime(),
   },
   ROWS
 );
@@ -29,7 +29,7 @@ function App() {
   const [range, setRange] = useState<Range>(DEFAULT_RANGE_HOUR);
 
   const [rows] = useState(ROWS);
-  const [items, setItems] = useState(ITEMS);
+  const [items] = useState(ITEMS);
   const timelineAttributes = useTimeline({
     range,
     setRange,
