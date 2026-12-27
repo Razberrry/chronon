@@ -12,6 +12,7 @@ export { VirtualizedRow } from "./components/Row/virtualizedRow";
 export type { VirtualizedRowProps } from "./components/Row/virtualizedRow";
 export { LazyList } from "./components/lazyList/LazyList";
 export type { LazyListProps } from "./components/lazyList/LazyList";
+export { useLazyListState } from "./components/lazyList/useLazyListState";
 export { Sidebar } from "./components/sidebar/Sidebar";
 export type { SidebarProps } from "./components/sidebar/Sidebar";
 export { Subrow } from "./components/subrow/Subrow";
