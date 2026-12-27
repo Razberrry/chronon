@@ -14,7 +14,7 @@ This package expects these to be provided by the consuming app:
 
 - `react`
 - `react-dom`
-- `react-virtuoso` (only needed if you use `VirtualizedRow`)
+- `react-virtuoso` (used by `LazyRows` and `VirtualizedRow`)
 
 ## What “headless” means here
 
@@ -154,6 +154,34 @@ export function MyTimeline({
   );
 }
 ```
+
+## Many rows: `LazyRows`
+
+`LazyRows` only mounts the rows near the visible area, so pan/zoom stays fast with thousands of rows. Put it inside `Timeline` and pass rows as children. It follows the nearest scrollable parent, or the page if there is none:
+
+```tsx
+<Timeline dir="ltr">
+  <div style={{ maxHeight: 400, overflowY: "auto" }}>
+    <LazyRows>
+      {groups.map((group) => [
+        <Row key={group.id} sidebar={<div style={{ width: 160 }}>{group.title}</div>}>{/* items */}</Row>,
+        isOpen(group) &&
+          group.rows.map((row) => (
+            <Row key={row.id} sidebar={<div style={{ width: 160 }}>{row.title}</div>}>{/* items */}</Row>
+          )),
+      ])}
+    </LazyRows>
+  </div>
+</Timeline>
+```
+
+- The scrollable parent needs a limited height (`height`, `maxHeight` or flex). If it grows to fit its content, every row counts as visible and gets mounted.
+- Nested arrays are flattened. A fragment or component that contains several rows counts as **one** row, so all of its rows mount together.
+- Give every sidebar the same width, so all rows line up with the time axis.
+- State inside a row is lost when it scrolls far enough away to unmount. Keep state such as open/closed above the list.
+- Pass `classes={{ content }}` to each `Row` to control its height. Without it, `Row` uses its default height of 400px.
+
+`VirtualizedRow` is different: it virtualizes the lanes inside a single row.
 
 ## Interaction (mouse pan + wheel zoom)
 

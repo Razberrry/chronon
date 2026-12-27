@@ -10,6 +10,8 @@ export { Row } from "./components/Row/row";
 export type { RowProps } from "./components/Row/row";
 export { VirtualizedRow } from "./components/Row/virtualizedRow";
 export type { VirtualizedRowProps } from "./components/Row/virtualizedRow";
+export { LazyRows } from "./components/lazyRows/LazyRows";
+export type { LazyRowsProps } from "./components/lazyRows/LazyRows";
 export { Sidebar } from "./components/sidebar/Sidebar";
 export type { SidebarProps } from "./components/sidebar/Sidebar";
 export { Subrow } from "./components/subrow/Subrow";
