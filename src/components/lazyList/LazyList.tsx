@@ -5,13 +5,17 @@ import "./lazyList.base.css";
 import { findScrollParent } from "./findScrollParent";
 import { LazyListItemProvider } from "./useLazyListState";
 
-const OVERSCAN_PIXELS = 200;
+const DEFAULT_OVERSCAN_PIXELS = 200;
 
 export interface LazyListProps {
   children: React.ReactNode;
+  overscan?: number;
 }
 
-export const LazyList: React.FC<LazyListProps> = ({ children }) => {
+export const LazyList: React.FC<LazyListProps> = ({
+  children,
+  overscan = DEFAULT_OVERSCAN_PIXELS,
+}) => {
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
   const itemStates = useRef(new Map<React.Key, Map<string, unknown>>());
   const items = useMemo(
@@ -32,7 +36,7 @@ export const LazyList: React.FC<LazyListProps> = ({ children }) => {
           data={items}
           customScrollParent={scrollParent ?? undefined}
           useWindowScroll={!scrollParent}
-          increaseViewportBy={OVERSCAN_PIXELS}
+          increaseViewportBy={overscan}
           computeItemKey={(index, item) => item.key ?? index}
           itemContent={(index, item) => (
             <LazyListItemProvider value={getItemState(item.key ?? index)}>

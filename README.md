@@ -184,6 +184,7 @@ A child can also be your own component with several rows inside, such as a colla
 ```
 
 - Give every child a stable `key`.
+- `overscan` is how many pixels beyond the visible area stay mounted, above and below. The default is `200`. Raise it if children appear late during fast scrolling: `<LazyList overscan={600}>`.
 - The scrollable parent needs a limited height (`height`, `maxHeight` or flex). If it grows to fit its content, every child counts as visible and gets mounted.
 - State inside a child is lost when it scrolls far enough away to unmount. Use `useLazyListState` for state that should survive, such as open/closed.
 - Give every sidebar the same width, so all rows line up with the time axis.
