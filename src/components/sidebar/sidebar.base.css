@@ -1,2 +1,10 @@
-.TlTimeline-sidebar {
+@layer chronon-timeline {
+  /* The same width for every row, whatever its label, so that rows line up. */
+  .TlTimeline-sidebar {
+    box-sizing: border-box;
+    inline-size: 5rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }

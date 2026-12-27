@@ -1,16 +1,20 @@
-.TlTimeline-item {
-  position: absolute;
-  inset-block-start: 0;
-  touch-action: none;
-  inline-size: var(--tl-item-width, auto);
-  inset-inline-start: var(--tl-item-inset-start, 0px);
-  height: 100%;
-}
+@layer chronon-timeline {
+  .TlTimeline-item {
+    inline-size: var(--tl-item-width, auto);
+    inset-inline-start: var(--tl-item-inset-start, 0px);
+    inset-block-start: 0;
+    touch-action: pan-y;
+    height: 100%;
+  }
 
-.TlTimeline-itemContent {
-  height: fit-content;
-  overflow: hidden;
-  padding-inline-start: var(--tl-item-pad-start, 0px);
-  padding-inline-end: var(--tl-item-pad-end, 0px);
-  height: 100%;
+  .TlTimeline-itemOffset {
+    overflow: hidden;
+    height: 100%;
+  }
+
+  .TlTimeline-itemContent {
+    box-sizing: border-box;
+    overflow: hidden;
+    height: 100%;
+  }
 }

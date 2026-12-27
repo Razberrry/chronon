@@ -1,99 +1,82 @@
-import React from "react";
-import clsx from "clsx";
+import React, { useState } from "react";
 import { Virtuoso } from "react-virtuoso";
 
-import "./row.base.css";
-import styles from "./row.module.css";
-
-import { useTimelineContext } from "../../context/timelineContext";
+import TimeGridLines from "../timeGridLines/TimeGridLines";
 import type { RowProps } from "./row";
+import RowLayout from "./RowLayout";
+
+// The default minimum height of a subrow, 2.5rem.
+const DEFAULT_SUBROW_HEIGHT = 40;
 
 export interface VirtualizedRowProps extends RowProps {
+  /** Render only the subrows near the visible area. Off by default. */
   virtualizeSubrows?: boolean;
-  virtualSubrowOverscan?: number; // rows
+  /** How many extra subrows to render above and below. */
+  virtualSubrowOverscan?: number;
 }
 
-export const VirtualizedRow: React.FC<VirtualizedRowProps> = ({
-  id,
-  children,
-  sidebar,
-  classes,
-  ignoreRefs = false,
-  subrowHeight,
-  virtualizeSubrows = false,
-  virtualSubrowOverscan = 6,
-}) => {
-  const { direction, setSidebarRef, setViewportRef, sidebarWidth } =
-    useTimelineContext();
+const isGridLines = (child: React.ReactNode) =>
+  React.isValidElement(child) && child.type === TimeGridLines;
 
-  const hasSidebar = !!sidebar;
+const VirtualizedRow = React.forwardRef<HTMLDivElement, VirtualizedRowProps>(
+  function VirtualizedRow(
+    {
+      children,
+      background,
+      virtualizeSubrows = false,
+      virtualSubrowOverscan = 6,
+      ...rowProps
+    },
+    ref
+  ) {
+    const [scrollContainer, setScrollContainer] =
+      useState<HTMLDivElement | null>(null);
 
-  const contentStyle: React.CSSProperties | undefined = subrowHeight
-    ? ({
-        "--tl-subrow-height": `${subrowHeight}px`,
-      } as React.CSSProperties)
-    : undefined;
+    if (!virtualizeSubrows) {
+      return (
+        <RowLayout {...rowProps} background={background} ref={ref}>
+          {children}
+        </RowLayout>
+      );
+    }
 
-  const subrows = React.Children.toArray(children);
+    // Grid lines span the whole row, so they can't be one of the virtual lanes.
+    const childList = React.Children.toArray(children);
+    const gridLines = childList.filter(isGridLines);
+    const subrows = childList.filter((child) => !isGridLines(child));
 
-  const overscanPixels = subrowHeight * virtualSubrowOverscan;
+    const overscanPixels =
+      (rowProps.subrowHeight ?? DEFAULT_SUBROW_HEIGHT) * virtualSubrowOverscan;
 
-  const scrollContainerRef = React.useRef<HTMLDivElement | null>(null);
-
-  return (
-    <div
-      className={clsx("TlTimeline-rowWrapper", classes?.wrapper)}
-      data-row-id={id}
-    >
-      <div
-        ref={ignoreRefs ? undefined : setSidebarRef}
-        className={clsx(
-          "TlTimeline-rowSidebar",
-          !hasSidebar && "TlTimeline-rowSidebarSpacer",
-          classes?.sidebar
-        )}
-        style={
-          !hasSidebar
-            ? ({
-                "--tl-row-sidebar-width": `${sidebarWidth ?? 0}px`,
-              } as React.CSSProperties)
-            : undefined
+    return (
+      <RowLayout
+        {...rowProps}
+        background={
+          <>
+            {background}
+            {gridLines}
+          </>
         }
+        ref={ref}
+        scrollContainerRef={setScrollContainer}
       >
-        {hasSidebar ? sidebar : null}
-      </div>
-
-      <div
-        ref={scrollContainerRef}
-        className={clsx(
-          "TlTimeline-rowContent",
-          classes?.content ?? styles.rowContentBorder
+        {scrollContainer && (
+          <Virtuoso
+            totalCount={subrows.length}
+            customScrollParent={scrollContainer}
+            increaseViewportBy={{
+              top: overscanPixels,
+              bottom: overscanPixels,
+            }}
+            defaultItemHeight={rowProps.subrowHeight}
+            itemContent={(index) => (
+              <div data-index={index}>{subrows[index]}</div>
+            )}
+          />
         )}
-      >
-        <div
-          ref={ignoreRefs ? undefined : setViewportRef}
-          className="TlTimeline-rowContentInner"
-          style={contentStyle}
-          dir={direction}
-        >
-          {virtualizeSubrows ? (
-            <Virtuoso
-              totalCount={subrows.length}
-              customScrollParent={scrollContainerRef.current ?? undefined}
-              increaseViewportBy={{
-                top: overscanPixels,
-                bottom: overscanPixels,
-              }}
-              defaultItemHeight={subrowHeight}
-              itemContent={(index) => (
-                <div data-index={index}>{subrows[index]}</div>
-              )}
-            />
-          ) : (
-            children
-          )}
-        </div>
-      </div>
-    </div>
-  );
-};
+      </RowLayout>
+    );
+  }
+);
+
+export default VirtualizedRow;

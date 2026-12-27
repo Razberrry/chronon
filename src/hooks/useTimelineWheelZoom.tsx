@@ -14,7 +14,7 @@ interface WheelZoomQueue {
 }
 
 export const useTimelineWheelZoom = ({ enqueuePanEnd }: WheelZoomQueue): void => {
-  const { timelineRef, range, direction, zoomLimits } = useTimelineContext();
+  const { timelineElement, range, direction, zoomLimits } = useTimelineContext();
   const rangeRef = useRef(range);
 
   useLayoutEffect(() => {
@@ -22,7 +22,6 @@ export const useTimelineWheelZoom = ({ enqueuePanEnd }: WheelZoomQueue): void =>
   }, [range]);
 
   useLayoutEffect(() => {
-    const timelineElement = timelineRef.current;
     if (!timelineElement) return;
 
     const handleWheel = (event: WheelEvent): void => {
@@ -49,5 +48,5 @@ export const useTimelineWheelZoom = ({ enqueuePanEnd }: WheelZoomQueue): void =>
     return () => {
       timelineElement.removeEventListener("wheel", handleWheel);
     };
-  }, [timelineRef, direction, zoomLimits, enqueuePanEnd]);
+  }, [timelineElement, direction, zoomLimits, enqueuePanEnd]);
 };

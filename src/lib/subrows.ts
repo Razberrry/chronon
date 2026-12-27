@@ -108,7 +108,8 @@ const groupSortedItemsToSubrows = <
     addToSubrows(entry.subrows, entry.heap, item);
   }
 
-  const result: Record<string, T[][]> = {};
+  // No prototype, so a row id such as "constructor" finds nothing.
+  const result: Record<string, T[][]> = Object.create(null);
   for (const [rowId, { subrows }] of state.entries()) {
     if (subrows.length) {
       result[rowId] = subrows;
@@ -124,9 +125,7 @@ export const groupItemsToSubrows = <
   items: readonly T[],
   span?: Span
 ) => {
-  const relevantItems = filterItemsBySpan(items, span);
-  if (!relevantItems.length) return {};
-  return groupSortedItemsToSubrows(relevantItems, span);
+  return groupSortedItemsToSubrows(filterItemsBySpan(items, span), span);
 };
 
 export const groupItemsToRows = <T extends ItemDefinition = ItemDefinition>(
@@ -136,7 +135,8 @@ export const groupItemsToRows = <T extends ItemDefinition = ItemDefinition>(
   const grouped: Record<string, T[]> = Object.create(null);
 
   for (const item of filterItemsBySpan(items, span)) {
-    (grouped[item.rowId] ??= []).push(item);
+    grouped[item.rowId] ??= [];
+    grouped[item.rowId].push(item);
   }
 
   return grouped;

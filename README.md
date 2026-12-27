@@ -14,7 +14,6 @@ This package expects these to be provided by the consuming app:
 
 - `react`
 - `react-dom`
-- `react-virtuoso` (only needed if you use `VirtualizedRow`)
 
 ## What “headless” means here
 
@@ -183,6 +182,7 @@ Then render `<TimelineInteractions />` inside your provider.
 ```tsx
 import React from "react";
 import {
+  Row,
   TimeGridLines,
   TimeAxis,
   TimeCursor,
@@ -201,18 +201,42 @@ export function Overlay() {
       <TimeCursor at={new Date()} />
       <TimeAxis timeAxisMarkers={HOUR_AXIS_MARKERS} />
       <TimeAxis timeAxisMarkers={TIME_AXIS_MARKERS} />
-      <TimeGridLines gridLineDefinitions={GRID_LINE_DEFINITIONS} />
     </>
+  );
+}
+
+// Grid lines belong inside a row, behind its subrows.
+export function RowWithGridLines({ children }: { children: React.ReactNode }) {
+  return (
+    <Row background={<TimeGridLines gridLineDefinitions={GRID_LINE_DEFINITIONS} />}>
+      {children}
+    </Row>
   );
 }
 ```
 
 `TimeGridLines` uses `gridLineDefinitions` (`GridLineDefinition[]`) to decide where to draw vertical lines based on the visible range.
 
+`HOUR_AXIS_MARKERS` only shows labels for ranges between 30 minutes and 2 hours; its axis is empty otherwise. To choose the language of weekday names, use `createTimeAxisMarkers({ locale: "en" })` and `createHourAxisMarkers({ locale: "en" })`. Call them outside your component, so the markers aren't rebuilt on every render.
+
 ## Styling
 
 - Components render with class hooks like `TlTimeline-rowWrapper`, `TlTimeline-item`, etc.
 - Most components accept a `classes` prop to let you provide your own classNames without relying on DOM structure.
+- The library's styles are in a CSS layer named `chronon-timeline`, placed before your own CSS, so your styles override them. This works for Tailwind utilities too, and needs a browser from 2022 or later.
+- A row's content area is 400px high by default. Change it with the `--tl-row-height` CSS variable, or pass `classes.content` to replace the default height.
+- Give every row's sidebar the same width, or the rows won't line up. `Sidebar` is 5rem wide by default; change it with `classes.sidebar`.
+- The cursor and grid lines are white by default. Change the cursor with `classes={{ cursor: "..." }}`, and grid lines with CSS on `.TlTimeline-gridLine`.
+
+## Refs
+
+`Timeline`, `Row`, `VirtualizedRow`, `Subrow` and `Item` accept a `ref` to their outer element.
+
+The timeline takes its width from one row. By default that is the first one mounted; set `ignoreRefs` on rows that should only be measured when there is no other. To measure only the busiest row:
+
+```tsx
+<Row ignoreRefs={row.id !== rowIdWithMostVisibleLanes}>
+```
 
 ## Utility exports
 
@@ -222,9 +246,32 @@ The package also exports helpers for generating and grouping items/rows:
 - `groupItemsToRows`, `groupItemsToSubrows`, `groupItemsByRowSorted`, `sortItemsByStart`
 - `mapItemsToFullDaySpans`, `filterItemsBySpan`
 
+## Changes since 0.2.x
+
+- Your styles now override the default styles, so styles that used to be ignored may start to apply.
+- In left-to-right timelines, scrolling up now zooms in, as it already did in right-to-left ones.
+- Dragging never changes the length of the range, even outside the zoom limits.
+- Pan and zoom work wherever the hook runs inside the provider, and by touch.
+- Auto-pan continues after the tab was hidden, and catches up with the clock.
+- Day labels and grid lines follow local time across clock changes, and every grid line definition is drawn.
+- `Sidebar` shows the row's id, or its children, instead of the word "Subrow", and is 5rem wide by default.
+- `useItemWrapper` is now called `useSimpleItem`. The old name still works.
+- `react-virtuoso` is installed automatically, so you no longer need to add it yourself.
+- `require("chronon-timeline")` works, and React is no longer partly bundled.
+- `Item` has an extra `TlTimeline-itemOffset` element around `TlTimeline-itemContent`. CSS that relies on the exact nesting may need updating. When an item is partly offscreen, `classes.content` now covers only its visible part.
+- Items use `box-sizing: border-box`, so padding no longer changes their width.
+- `Timeline` accepts `classes={{ timeline: "..." }}`, and the main components accept a `ref`.
+- Time axis ticks are visible at the default height.
+- The axis lines up with rows that have padded sidebars or none, and stays aligned as rows are added and removed.
+- `TimeCursor` no longer breaks when `at` changes between empty and set.
+- Deprecated, with no effect: `classes.content` on `SimpleItem`, and the `TimelineRangeToolbarClasses` type.
+
 ## Development
+
+`npm run dev` opens the demo in `example/`.
 
 ```bash
 npm run dev
 npm run build
+npm run lint
 ```

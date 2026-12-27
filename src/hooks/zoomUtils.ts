@@ -14,41 +14,15 @@ export const DEFAULT_ZOOM_LIMITS: ZoomLimits = {
 	maxRangeMilliseconds: hoursToMilliseconds(24 * 7),
 };
 
+/** Whether the gesture would push a range further past a limit it is already beyond. */
 export const isHitZoomLimitation = (
 	event: WheelEvent,
 	currentRangeSizeMilliseconds: number,
-	direction: CanvasDirection = "rtl",
+	/** Unused: zooming no longer depends on the direction. */
+	_direction: CanvasDirection = "rtl",
 	limits: ZoomLimits = DEFAULT_ZOOM_LIMITS,
-): boolean => {
-	const { minRangeMilliseconds, maxRangeMilliseconds } = limits;
-
-	if (direction === "rtl") {
-		if (
-			isZoomInAttempt(event) &&
-			currentRangeSizeMilliseconds < minRangeMilliseconds
-		) {
-			return true;
-		}
-		if (
-			isZoomOutAttempt(event) &&
-			currentRangeSizeMilliseconds > maxRangeMilliseconds
-		) {
-			return true;
-		}
-	} else {
-		if (
-			!isZoomInAttempt(event) &&
-			currentRangeSizeMilliseconds < minRangeMilliseconds
-		) {
-			return true;
-		}
-		if (
-			!isZoomOutAttempt(event) &&
-			currentRangeSizeMilliseconds > maxRangeMilliseconds
-		) {
-			return true;
-		}
-	}
-
-	return false;
-};
+): boolean =>
+	(isZoomInAttempt(event) &&
+		currentRangeSizeMilliseconds < limits.minRangeMilliseconds) ||
+	(isZoomOutAttempt(event) &&
+		currentRangeSizeMilliseconds > limits.maxRangeMilliseconds);

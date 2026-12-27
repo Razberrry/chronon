@@ -1,49 +1,37 @@
-import React, { useLayoutEffect, useRef } from "react";
+import React from "react";
 import clsx from "clsx";
 
 import "./timeCursor.base.css";
 import { useTimelineContext } from "../../context/timelineContext";
-import type { TimelineCursorClasses } from "../../types/TimelineClasses";
-
+import type { TimelineCursorClasses } from "../../types";
 
 export interface TimeCursorProps {
-	at?: Date;
-	classes?: TimelineCursorClasses;
+  at?: Date;
+  classes?: TimelineCursorClasses;
 }
 
-export const TimeCursor = ({ at, classes }: TimeCursorProps) => {
-	const timeCursorRef = useRef<HTMLDivElement>(null);
-	const { range, direction, sidebarWidth, spanToPixels } = useTimelineContext();
+const TimeCursor = ({ at, classes }: TimeCursorProps) => {
+  const { range, direction, sidebarWidth, spanToPixels } = useTimelineContext();
 
-	if (!at) {
-		return null;
-	}
+  const time = at?.getTime();
+  // Written so that an invalid date (NaN) counts as not visible.
+  const isVisible =
+    time !== undefined && time > range.start && time < range.end;
+  if (!isVisible) return null;
 
-	const isVisible = at.getTime() > range.start && at.getTime() < range.end;
+  const side = direction === "rtl" ? "right" : "left";
+  const sideDelta = sidebarWidth + spanToPixels(time - range.start);
 
-	const side = direction === "rtl" ? "right" : "left";
-
-	useLayoutEffect(() => {
-		const element = timeCursorRef.current;
-		if (!element) return;
-
-		const timeDelta = at.getTime() - range.start;
-		const timeDeltaInPixels = spanToPixels(timeDelta);
-		const sideDelta = sidebarWidth + timeDeltaInPixels;
-		element.style[side] = `${sideDelta}px`;
-		element.style[side === "left" ? "right" : "left"] = "";
-	}, [
-		side,
-		sidebarWidth,
-		at,
-		range.start,
-		spanToPixels,
-	]);
-
-	return isVisible ? (
-		<div
-			ref={timeCursorRef}
-			className={clsx("TlTimeline-cursor", classes?.cursor)}
-		/>
-	) : null
+  return (
+    <div
+      className={clsx(
+        "TlTimeline-cursor",
+        `TlTimeline-cursor--${side}`,
+        classes?.cursor
+      )}
+      style={{ position: "absolute", [side]: `${sideDelta}px` }}
+    />
+  );
 };
+
+export default TimeCursor;

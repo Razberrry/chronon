@@ -1,15 +1,5 @@
-import { minutesToMilliseconds } from "date-fns";
-import { orderBy, last } from "es-toolkit/array";
-import { range } from "es-toolkit/math";
-import { GridLine, GridLineDefinition, Marker, MarkerDefinition } from "./timelineAxisTypes";
-
-const isTimestampWithinVisibleRange = (
-  timestampMilliseconds: number,
-  visibleRangeStartMilliseconds: number,
-  visibleRangeEndMilliseconds: number
-): boolean =>
-  timestampMilliseconds >= visibleRangeStartMilliseconds &&
-  timestampMilliseconds <= visibleRangeEndMilliseconds;
+import type { GridLine, GridLineDefinition, Marker, MarkerDefinition } from "./timelineAxisTypes";
+import { getLocalTimeMarks } from "./timeMarks";
 
 type PositionWithDefinition = GridLine & { definition: GridLineDefinition };
 
@@ -30,71 +20,37 @@ const computePositions = (
     return [];
   }
 
-  const applicableDefinitions: GridLineDefinition[] = orderBy(
-    definitions,
-    ["value"],
-    ["desc"]
-  ).filter((definition: GridLineDefinition) => {
-    const isWithinMax =
-      definition.maxRangeSize == null ||
-      visibleRangeMilliseconds < definition.maxRangeSize;
-    const isWithinMin =
-      definition.minRangeSize == null ||
-      visibleRangeMilliseconds >= definition.minRangeSize;
-    return isWithinMax && isWithinMin;
-  });
+  const applicableDefinitions = definitions
+    .filter(
+      ({ minRangeSize, maxRangeSize }) =>
+        (maxRangeSize == null || visibleRangeMilliseconds < maxRangeSize) &&
+        (minRangeSize == null || visibleRangeMilliseconds >= minRangeSize)
+    )
+    .sort((a, b) => b.value - a.value);
 
-  if (!applicableDefinitions.length) return [];
-
-  const stepMilliseconds = last(applicableDefinitions)?.value;
-  if (!stepMilliseconds || stepMilliseconds <= 0) return [];
-
-  const timezoneOffsetMilliseconds = minutesToMilliseconds(
-    new Date().getTimezoneOffset()
-  );
-
-  const alignedStartMilliseconds =
-    Math.floor(
-      (visibleRangeStartMilliseconds - timezoneOffsetMilliseconds) /
-        stepMilliseconds
-    ) *
-      stepMilliseconds +
-    timezoneOffsetMilliseconds;
-
-  const timestamps = range(
-    alignedStartMilliseconds,
-    visibleRangeEndMilliseconds + stepMilliseconds,
-    stepMilliseconds
-  );
-
-  return timestamps.reduce<PositionWithDefinition[]>((positions, timestamp) => {
-    if (
-      !isTimestampWithinVisibleRange(
-        timestamp,
-        visibleRangeStartMilliseconds,
-        visibleRangeEndMilliseconds
-      )
-    ) {
-      return positions;
+  // Where definitions coincide, the one with the largest step wins.
+  const definitionByTimestamp = new Map<number, GridLineDefinition>();
+  for (const definition of applicableDefinitions) {
+    for (const timestamp of getLocalTimeMarks(
+      definition.value,
+      visibleRangeStartMilliseconds,
+      visibleRangeEndMilliseconds
+    )) {
+      if (!definitionByTimestamp.has(timestamp)) {
+        definitionByTimestamp.set(timestamp, definition);
+      }
     }
+  }
 
-    const activeDefinition = applicableDefinitions.find(
-      (definition: GridLineDefinition) =>
-        (timestamp - timezoneOffsetMilliseconds) % definition.value === 0
-    );
-
-    if (activeDefinition) {
-      positions.push({
-        sideDelta: convertMillisecondsToPixels(
-          timestamp - visibleRangeStartMilliseconds
-        ),
-        date: new Date(timestamp),
-        definition: activeDefinition,
-      });
-    }
-
-    return positions;
-  }, []);
+  return [...definitionByTimestamp]
+    .sort(([a], [b]) => a - b)
+    .map(([timestamp, definition]) => ({
+      sideDelta: convertMillisecondsToPixels(
+        timestamp - visibleRangeStartMilliseconds
+      ),
+      date: new Date(timestamp),
+      definition,
+    }));
 };
 
 export const computeGridLines = (

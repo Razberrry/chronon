@@ -4,7 +4,7 @@ import { useTimelineConversions } from "./useTimelineConversions";
 import { useTimelineGeometry } from "./useTimelineGeometry";
 import { useTimelinePan } from "./useTimelinePan";
 import { DEFAULT_ZOOM_LIMITS } from "./zoomUtils";
-import {
+import type {
   TimelineContext,
   UseTimelineProps,
   ZoomLimits,
@@ -15,18 +15,9 @@ export const useTimeline = ({
   setRange,
   zoomLimits: zoomLimitsConfig,
 }: UseTimelineProps): TimelineContext => {
-  const {
-    timelineRef,
-    setTimelineRef,
-    viewportRef,
-    setViewportRef,
-    sidebarRef,
-    setSidebarRef,
-    sidebarWidth,
-    direction,
-    directionSign,
-    viewportWidth,
-  } = useTimelineGeometry();
+  const { directionSign, ...geometry } = useTimelineGeometry();
+  const { direction, timelineRef, viewportRef, sidebarWidth, viewportWidth } =
+    geometry;
 
   const {
     spanToPixels,
@@ -73,16 +64,8 @@ export const useTimeline = ({
   });
 
   return {
+    ...geometry,
     range,
-    direction,
-    timelineRef,
-    setTimelineRef,
-    viewportRef,
-    setViewportRef,
-    viewportWidth,
-    sidebarRef,
-    setSidebarRef,
-    sidebarWidth,
     spanToPixels,
     pixelsToSpan,
     getSpanFromScreenX,

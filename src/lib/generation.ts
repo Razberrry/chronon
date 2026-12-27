@@ -1,17 +1,19 @@
-import { RowDefinition, Span, Range, ItemDefinition } from "../types/index";
+import type { RowDefinition, Span, Range, ItemDefinition } from "../types/index";
 
-import { nanoid } from "nanoid";
 import { hoursToMilliseconds } from "date-fns";
 
 const getRandomInRange = (min: number, max: number) =>
   Math.random() * (max - min) + min;
+
+const createItemId = () =>
+  `item-${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`;
 
 const DEFAULT_MIN_DURATION = hoursToMilliseconds(10);
 const DEFAULT_MAX_DURATION = hoursToMilliseconds(100);
 
 export const generateRows = (count: number) =>
   Array.from({ length: count }, (_, index): RowDefinition => {
-    let id = `row-${index}`;
+    const id = `row-${index}`;
 
     return { id };
   });
@@ -25,13 +27,7 @@ export const generateRandomSpan = (
   range: Range,
   minDuration: number = DEFAULT_MIN_DURATION,
   maxDuration: number = DEFAULT_MAX_DURATION
-): Span => {
-  const duration = getRandomInRange(minDuration, maxDuration);
-  const start = getRandomInRange(range.start, range.end - duration);
-  const end = start + duration;
-
-  return { start, end };
-};
+): Span => generateFixedSpan(range, getRandomInRange(minDuration, maxDuration));
 
 export const generateItems = (
   count: number,
@@ -39,7 +35,7 @@ export const generateItems = (
   rows: RowDefinition[],
   options?: GenerateItemsOptions
 ) =>
-  Array.from({ length: count }, (): ItemDefinition => {
+  Array.from({ length: rows.length ? count : 0 }, (): ItemDefinition => {
     const row = rows[Math.floor(Math.random() * rows.length)];
 
     const span = generateRandomSpan(
@@ -48,7 +44,7 @@ export const generateItems = (
       options?.maxDuration
     );
 
-    let id = `item-${nanoid()}`;
+    const id = createItemId();
 
     return {
       id,
@@ -57,7 +53,8 @@ export const generateItems = (
     };
   });
 
-export const generateFixedSpan = (range: Range, duration: number): Span => {
+export const generateFixedSpan = (range: Range, maxDuration: number): Span => {
+  const duration = Math.min(maxDuration, range.end - range.start);
   const start = getRandomInRange(range.start, range.end - duration);
   const end = start + duration;
   return { start, end };
@@ -72,10 +69,10 @@ export const generateFixedLengthItems = (
   const duration =
     options?.minDuration ?? options?.maxDuration ?? hoursToMilliseconds(5);
 
-  return Array.from({ length: count }, (): ItemDefinition => {
+  return Array.from({ length: rows.length ? count : 0 }, (): ItemDefinition => {
     const randomRow = rows[Math.floor(Math.random() * rows.length)];
     const span = generateFixedSpan(range, duration);
-    const id = `item-${nanoid()}`;
+    const id = createItemId();
 
     return {
       id,
@@ -101,6 +98,7 @@ export const generateDeterministicItems = (
   const step = duration + spacing;
 
   const items: ItemDefinition[] = [];
+  if (!rows.length) return items;
 
   for (let index = 0; index < count; index++) {
     const row = rows[index % rows.length];

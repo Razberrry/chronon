@@ -1,11 +1,7 @@
 import { useTimelineContext } from "../../context/timelineContext";
-import type { Span } from "../../types";
+import type { ItemDefinition } from "../../types";
 
-export type UseItemProps = {
-  span: Span;
-};
-
-export type UseItemWrapperComputed = {
+export type ItemPosition = {
   insetStartPixels: number;
   insetEndPixels: number;
   widthPixels: number;
@@ -13,17 +9,12 @@ export type UseItemWrapperComputed = {
 
 export const useSimpleItem = ({
   span,
-}: UseItemProps): UseItemWrapperComputed => {
+}: Pick<ItemDefinition, "span">): ItemPosition => {
   const { range, spanToPixels } = useTimelineContext();
 
-  const insetStartPixels = spanToPixels(span.start - range.start);
-  const insetEndPixels = spanToPixels(range.end - span.end);
-
-  const widthPixels = spanToPixels(span.end - span.start);
-
   return {
-    insetStartPixels,
-    insetEndPixels,
-    widthPixels,
+    insetStartPixels: spanToPixels(span.start - range.start),
+    insetEndPixels: spanToPixels(range.end - span.end),
+    widthPixels: spanToPixels(span.end - span.start),
   };
 };

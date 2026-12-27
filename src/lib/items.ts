@@ -29,8 +29,9 @@ export const expandSpanToFullDays = (span: Span): Span => {
   }
 
   const normalizedStart = startOfDay(start).getTime();
-  const endSource = end >= start ? end : start;
-  const normalizedEnd = endOfDay(endSource).getTime();
+  // An end at midnight belongs to the day before.
+  const lastInstant = end > start ? end - 1 : start;
+  const normalizedEnd = endOfDay(lastInstant).getTime();
 
   return {
     start: normalizedStart,
@@ -42,9 +43,15 @@ export const mapItemsToFullDaySpans = (
   items: readonly ItemDefinition[],
   span?: Span
 ): ItemDefinition[] =>
-  filterItemsBySpan(items, span).map(
-    (item): ItemDefinition => ({
-      ...item,
-      span: expandSpanToFullDays(item.span),
-    })
-  );
+  // Expanded first: an item can be visible only through its full-day span.
+  [
+    ...filterItemsBySpan(
+      items.map(
+        (item): ItemDefinition => ({
+          ...item,
+          span: expandSpanToFullDays(item.span),
+        })
+      ),
+      span
+    ),
+  ];

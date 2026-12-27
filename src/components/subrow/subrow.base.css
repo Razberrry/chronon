@@ -1,5 +1,7 @@
-.TlTimeline-subrow {
-  position: relative;
-  height: var(--tl-subrow-height, auto);
-  min-height: var(--tl-subrow-height, 2.5rem);
+@layer chronon-timeline {
+  .TlTimeline-subrow {
+    position: relative;
+    height: var(--tl-subrow-height, auto);
+    min-height: var(--tl-subrow-height, 2.5rem);
+  }
 }

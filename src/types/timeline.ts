@@ -4,7 +4,7 @@ import type {
   SetStateAction,
 } from "react";
 
-import { Range } from ".";
+import type { Range } from ".";
 
 export interface PanEndEvent {
   clientX?: number;
@@ -33,15 +33,29 @@ export interface ZoomLimits {
 
 export type ZoomLimitsConfig = Partial<ZoomLimits>;
 
+/**
+ * Offers an element for width measurement and returns a function that withdraws
+ * it. Elements that aren't `preferred` are used only when no other is available.
+ */
+export type RegisterElement = (
+  element: HTMLElement,
+  preferred?: boolean
+) => () => void;
+
 export interface TimelineGeometry {
   timelineRef: MutableRefObject<HTMLElement | null>;
+  /** The mounted timeline element, as state, for effects that depend on it. */
+  timelineElement: HTMLElement | null;
   setTimelineRef: (element: HTMLElement | null) => void;
   viewportRef: MutableRefObject<HTMLElement | null>;
   setViewportRef: (element: HTMLElement | null) => void;
+  registerViewport: RegisterElement;
   sidebarRef: MutableRefObject<HTMLElement | null>;
   setSidebarRef: (element: HTMLElement | null) => void;
+  registerSidebar: RegisterElement;
   sidebarWidth: number;
   direction: CanvasDirection;
+  setDirection: (direction: CanvasDirection) => void;
   directionSign: number;
   viewportWidth: number;
 }
@@ -65,14 +79,19 @@ export interface TimelinePanOptions {
 export interface TimelineContext {
   range: Range;
   direction: CanvasDirection;
+  setDirection: (direction: CanvasDirection) => void;
   timelineRef: MutableRefObject<HTMLElement | null>;
+  /** The mounted timeline element, as state, for effects that depend on it. */
+  timelineElement: HTMLElement | null;
   setTimelineRef: (element: HTMLElement | null) => void;
   viewportRef: MutableRefObject<HTMLElement | null>;
   setViewportRef: (element: HTMLElement | null) => void;
+  registerViewport: RegisterElement;
   viewportWidth: number;
   sidebarWidth: number;
   sidebarRef: MutableRefObject<HTMLElement | null>;
   setSidebarRef: (element: HTMLElement | null) => void;
+  registerSidebar: RegisterElement;
   spanToPixels: SpanToPixels;
   pixelsToSpan: PixelsToSpan;
   getSpanFromScreenX: GetSpanFromScreenX;
