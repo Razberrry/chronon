@@ -183,6 +183,7 @@ Then render `<TimelineInteractions />` inside your provider.
 ```tsx
 import React from "react";
 import {
+  Row,
   TimeGridLines,
   TimeAxis,
   TimeCursor,
@@ -201,13 +202,21 @@ export function Overlay() {
       <TimeCursor at={new Date()} />
       <TimeAxis timeAxisMarkers={HOUR_AXIS_MARKERS} />
       <TimeAxis timeAxisMarkers={TIME_AXIS_MARKERS} />
-      <TimeGridLines gridLineDefinitions={GRID_LINE_DEFINITIONS} />
     </>
+  );
+}
+
+export function RowWithGridLines({ children }: { children: React.ReactNode }) {
+  return (
+    <Row subrowHeight={48}>
+      <TimeGridLines gridLineDefinitions={GRID_LINE_DEFINITIONS} />
+      {children}
+    </Row>
   );
 }
 ```
 
-`TimeGridLines` uses `gridLineDefinitions` (`GridLineDefinition[]`) to decide where to draw vertical lines based on the visible range.
+`TimeGridLines` uses `gridLineDefinitions` (`GridLineDefinition[]`) to decide where to draw vertical lines based on the visible range. Render it inside a `Row`: lines are positioned relative to the row content, so placing it directly in `Timeline` shifts them by the sidebar width.
 
 ## Styling
 

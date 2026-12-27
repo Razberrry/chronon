@@ -11,12 +11,14 @@ export const useTimelineGeometry = (): TimelineGeometry => {
   const {
     ref: viewportRef,
     setRef: setViewportRef,
+    register: registerViewport,
     width: viewportWidth,
   } = useElementRef();
 
   const {
     ref: sidebarRef,
     setRef: setSidebarRef,
+    register: registerSidebar,
     width: sidebarWidth,
   } = useElementRef();
 
@@ -27,8 +29,10 @@ export const useTimelineGeometry = (): TimelineGeometry => {
     setTimelineRef,
     viewportRef,
     setViewportRef,
+    registerViewport,
     sidebarRef,
     setSidebarRef,
+    registerSidebar,
     sidebarWidth,
     direction,
     directionSign,

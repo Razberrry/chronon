@@ -13,19 +13,20 @@ export interface TimeCursorProps {
 
 export const TimeCursor = ({ at, classes }: TimeCursorProps) => {
 	const timeCursorRef = useRef<HTMLDivElement>(null);
-	const { range, direction, sidebarWidth, spanToPixels } = useTimelineContext();
+	const { range, direction, sidebarWidth, viewportWidth, spanToPixels } =
+		useTimelineContext();
 
-	if (!at) {
-		return null;
-	}
-
-	const isVisible = at.getTime() > range.start && at.getTime() < range.end;
+	const isVisible =
+		!!viewportWidth &&
+		!!at &&
+		at.getTime() > range.start &&
+		at.getTime() < range.end;
 
 	const side = direction === "rtl" ? "right" : "left";
 
 	useLayoutEffect(() => {
 		const element = timeCursorRef.current;
-		if (!element) return;
+		if (!element || !at) return;
 
 		const timeDelta = at.getTime() - range.start;
 		const timeDeltaInPixels = spanToPixels(timeDelta);

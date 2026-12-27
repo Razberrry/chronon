@@ -13,6 +13,10 @@
   flex: 0 0 var(--tl-row-sidebar-width, 0px);
 }
 
+:where(.TlTimeline-rowContent) {
+  flex: 1;
+}
+
 .TlTimeline-rowContent {
   position: relative;
   display: flex;

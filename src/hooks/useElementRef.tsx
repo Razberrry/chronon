@@ -1,71 +1,65 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 
 type TextDirection = "ltr" | "rtl";
 
 export const useElementRef = () => {
-  const elementRef = useRef<HTMLElement | null>(null);
-  const observedElementRef = useRef<HTMLElement | null>(null);
-  const observerRef = useRef<ResizeObserver | null>(null);
+  const ref = useRef<HTMLElement | null>(null);
+  const registeredElements = useRef(new Set<HTMLElement>());
 
-  const lastWidthRef = useRef(0);
-  const [widthInPixels, setWidthInPixels] = useState<number | undefined>(
-    undefined
-  );
-  const [textDirection, setTextDirection] = useState<TextDirection>("ltr");
+  const [element, setElement] = useState<HTMLElement | null>(null);
+  const [width, setWidth] = useState<number | undefined>(undefined);
+  const [direction, setDirection] = useState<TextDirection>("ltr");
 
-  const setRef = useCallback((element: HTMLElement | null) => {
-    const currentElement = observedElementRef.current;
-
-    if (element === currentElement) {
-      return;
-    }
-
-    if (!element) {
-      if (currentElement) {
-        observerRef.current?.disconnect();
-        observerRef.current = null;
-        observedElementRef.current = null;
-        elementRef.current = null;
-        lastWidthRef.current = 0;
-        setWidthInPixels(undefined);
-      }
-      return;
-    }
-
-    if (currentElement && currentElement !== element) {
-      return;
-    }
-
-    observerRef.current?.disconnect();
-    observerRef.current = null;
-
-    elementRef.current = element;
-    observedElementRef.current = element;
-
-    const initialWidth = element.getBoundingClientRect().width;
-    lastWidthRef.current = initialWidth;
-    setWidthInPixels(initialWidth);
-    setTextDirection(
-      getComputedStyle(element).direction === "rtl" ? "rtl" : "ltr"
-    );
-
-    const observer = new ResizeObserver((entries) => {
-      const nextWidth =
-        entries[0]?.contentRect?.width ?? element.getBoundingClientRect().width;
-      if (nextWidth !== lastWidthRef.current) {
-        lastWidthRef.current = nextWidth;
-        setWidthInPixels(nextWidth);
-      }
-    });
-
-    observer.observe(element);
-    observerRef.current = observer;
+  const selectElement = useCallback((nextElement: HTMLElement | null) => {
+    ref.current = nextElement;
+    setElement(nextElement);
   }, []);
 
-  return {
-    ref: elementRef,
-    setRef,
-    width: widthInPixels,
-    direction: textDirection,
-  };
+  const selectRegisteredElement = useCallback(() => {
+    const [nextElement = null] = registeredElements.current;
+    selectElement(nextElement);
+  }, [selectElement]);
+
+  const register = useCallback(
+    (nextElement: HTMLElement) => {
+      registeredElements.current.add(nextElement);
+      if (!ref.current) selectElement(nextElement);
+
+      return () => {
+        registeredElements.current.delete(nextElement);
+        if (ref.current === nextElement) selectRegisteredElement();
+      };
+    },
+    [selectElement, selectRegisteredElement]
+  );
+
+  const setRef = useCallback(
+    (nextElement: HTMLElement | null) => {
+      if (nextElement) {
+        if (!ref.current) selectElement(nextElement);
+        return;
+      }
+
+      const isRegistered =
+        !!ref.current && registeredElements.current.has(ref.current);
+      if (!isRegistered) selectRegisteredElement();
+    },
+    [selectElement, selectRegisteredElement]
+  );
+
+  useLayoutEffect(() => {
+    if (!element) return;
+
+    setWidth(element.getBoundingClientRect().width);
+    setDirection(getComputedStyle(element).direction as TextDirection);
+
+    const observer = new ResizeObserver(([entry]) =>
+      setWidth(entry.borderBoxSize[0].inlineSize)
+    );
+    observer.observe(element, { box: "border-box" });
+
+    return () => observer.disconnect();
+  }, [element]);
+
+  return { ref, setRef, register, width, direction };
 };
