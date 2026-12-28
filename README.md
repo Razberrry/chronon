@@ -14,7 +14,7 @@ This package expects these to be provided by the consuming app:
 
 - `react`
 - `react-dom`
-- `react-virtuoso` (only needed if you use `VirtualizedRow`)
+- `react-virtuoso` (used by `LazyList` and `VirtualizedRow`)
 
 ## What “headless” means here
 
@@ -155,6 +155,59 @@ export function MyTimeline({
 }
 ```
 
+## Long lists: `LazyList`
+
+`LazyList` only mounts the children near the visible area, so pan/zoom stays fast with thousands of rows. Put it inside `Timeline` and wrap whatever repeats. It follows the nearest scrollable parent, or the page if there is none:
+
+```tsx
+<Timeline dir="ltr">
+  <div style={{ maxHeight: 400, overflowY: "auto" }}>
+    <LazyList>
+      {rows.map((row) => (
+        <Row key={row.id} sidebar={<div style={{ width: 160 }}>{row.title}</div>}>
+          {/* items */}
+        </Row>
+      ))}
+    </LazyList>
+  </div>
+</Timeline>
+```
+
+A child can also be your own component with several rows inside, such as a collapsible group. The whole group mounts and unmounts together:
+
+```tsx
+<LazyList>
+  {groups.map((group) => (
+    <Group key={group.id} group={group} />
+  ))}
+</LazyList>
+```
+
+- Give every child a stable `key`.
+- `overscan` is how many pixels beyond the visible area stay mounted, above and below. The default is `200`. Raise it if children appear late during fast scrolling: `<LazyList overscan={600}>`.
+- The scrollable parent needs a limited height (`height`, `maxHeight` or flex). If it grows to fit its content, every child counts as visible and gets mounted.
+- State inside a child is lost when it scrolls far enough away to unmount. Use `useLazyListState` for state that should survive, such as open/closed.
+- Give every sidebar the same width, so all rows line up with the time axis.
+- Pass `classes={{ content }}` to each `Row` to control its height. Without it, `Row` uses its default height of 400px.
+
+### State that survives scrolling: `useLazyListState`
+
+It works like `useState`, but `LazyList` keeps the value while the child is unmounted:
+
+```tsx
+function Group({ group }: { group: GroupData }) {
+  const [isOpen, setIsOpen] = useLazyListState(false);
+  // ...
+}
+```
+
+- The value belongs to the `LazyList` child the component is in, found by that child's `key`.
+- For more than one value per child, pass a name: `useLazyListState(0, "page")`.
+- Outside a `LazyList` it behaves like `useState`.
+- Values reset when the `LazyList` itself unmounts.
+
+`VirtualizedRow` is different: it virtualizes the lanes inside a single row.
+
 ## Interaction (mouse pan + wheel zoom)
 
 Call `useTimelineBehavior()` somewhere inside your `TimelineContextProvider` tree (it attaches listeners to the timeline element).
@@ -178,16 +231,23 @@ function TimelineInteractions() {
 
 Then render `<TimelineInteractions />` inside your provider.
 
-## Time axis + cursor
+## Time axis + cursor + grid lines
 
 ```tsx
 import React from "react";
 import {
+  Row,
+  TimeGridLines,
   TimeAxis,
   TimeCursor,
   TIME_AXIS_MARKERS,
   HOUR_AXIS_MARKERS,
+  type GridLineDefinition,
 } from "chronon-timeline";
+
+const GRID_LINE_DEFINITIONS: GridLineDefinition[] = [
+  { value: 60 * 60 * 1000, minRangeSize: 0, maxRangeSize: 24 * 60 * 60 * 1000 },
+];
 
 export function Overlay() {
   return (
@@ -198,7 +258,18 @@ export function Overlay() {
     </>
   );
 }
+
+export function RowWithGridLines({ children }: { children: React.ReactNode }) {
+  return (
+    <Row subrowHeight={48}>
+      <TimeGridLines gridLineDefinitions={GRID_LINE_DEFINITIONS} />
+      {children}
+    </Row>
+  );
+}
 ```
+
+`TimeGridLines` uses `gridLineDefinitions` (`GridLineDefinition[]`) to decide where to draw vertical lines based on the visible range. Render it inside a `Row`: lines are positioned relative to the row content, so placing it directly in `Timeline` shifts them by the sidebar width.
 
 ## Styling
 

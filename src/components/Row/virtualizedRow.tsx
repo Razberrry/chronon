@@ -6,6 +6,7 @@ import "./row.base.css";
 import styles from "./row.module.css";
 
 import { useTimelineContext } from "../../context/timelineContext";
+import { useMeasuredRow } from "../../hooks/useMeasuredRow";
 import type { RowProps } from "./row";
 
 export interface VirtualizedRowProps extends RowProps {
@@ -23,8 +24,8 @@ export const VirtualizedRow: React.FC<VirtualizedRowProps> = ({
   virtualizeSubrows = false,
   virtualSubrowOverscan = 6,
 }) => {
-  const { direction, setSidebarRef, setViewportRef, sidebarWidth } =
-    useTimelineContext();
+  const { direction, sidebarWidth } = useTimelineContext();
+  const { sidebarRef, viewportRef } = useMeasuredRow(ignoreRefs);
 
   const hasSidebar = !!sidebar;
 
@@ -46,7 +47,7 @@ export const VirtualizedRow: React.FC<VirtualizedRowProps> = ({
       data-row-id={id}
     >
       <div
-        ref={ignoreRefs ? undefined : setSidebarRef}
+        ref={sidebarRef}
         className={clsx(
           "TlTimeline-rowSidebar",
           !hasSidebar && "TlTimeline-rowSidebarSpacer",
@@ -71,7 +72,7 @@ export const VirtualizedRow: React.FC<VirtualizedRowProps> = ({
         )}
       >
         <div
-          ref={ignoreRefs ? undefined : setViewportRef}
+          ref={viewportRef}
           className="TlTimeline-rowContentInner"
           style={contentStyle}
           dir={direction}

@@ -1,4 +1,4 @@
-import { useLayoutEffect } from "react";
+import { useEffect } from "react";
 
 import { useTimelineContext } from "../context/timelineContext";
 
@@ -21,7 +21,7 @@ export const useTimelinePointerPan = ({
 }: PointerPanQueue): void => {
   const { timelineRef } = useTimelineContext();
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     const timelineElement = timelineRef.current;
     if (!timelineElement) return;
 

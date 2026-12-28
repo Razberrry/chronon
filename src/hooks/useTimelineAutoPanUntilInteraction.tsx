@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { isZoomGesture} from "./zoomUtils";
 import { useTimelineContext } from "../context/timelineContext";
 
@@ -12,7 +12,7 @@ export const useTimelineAutoPanUntilInteraction = (): void => {
   const hasUserInteractedRef = useRef(false);
   const autopanTimerIdRef = useRef<number | null>(null);
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     const timelineElement = timelineRef.current;
     if (!timelineElement) return;
 

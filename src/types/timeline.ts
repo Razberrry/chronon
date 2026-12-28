@@ -33,13 +33,17 @@ export interface ZoomLimits {
 
 export type ZoomLimitsConfig = Partial<ZoomLimits>;
 
+export type RegisterElement = (element: HTMLElement) => () => void;
+
 export interface TimelineGeometry {
   timelineRef: MutableRefObject<HTMLElement | null>;
   setTimelineRef: (element: HTMLElement | null) => void;
   viewportRef: MutableRefObject<HTMLElement | null>;
   setViewportRef: (element: HTMLElement | null) => void;
+  registerViewport: RegisterElement;
   sidebarRef: MutableRefObject<HTMLElement | null>;
   setSidebarRef: (element: HTMLElement | null) => void;
+  registerSidebar: RegisterElement;
   sidebarWidth: number;
   direction: CanvasDirection;
   directionSign: number;
@@ -59,6 +63,7 @@ export interface TimelinePanOptions {
   pixelsToSpan: PixelsToSpan;
   getSpanFromScreenXForRange: GetSpanFromScreenXForRange;
   setRange: SetRange;
+  viewportWidth: number;
   zoomLimits: ZoomLimits;
 }
 
@@ -69,10 +74,12 @@ export interface TimelineContext {
   setTimelineRef: (element: HTMLElement | null) => void;
   viewportRef: MutableRefObject<HTMLElement | null>;
   setViewportRef: (element: HTMLElement | null) => void;
+  registerViewport: RegisterElement;
   viewportWidth: number;
   sidebarWidth: number;
   sidebarRef: MutableRefObject<HTMLElement | null>;
   setSidebarRef: (element: HTMLElement | null) => void;
+  registerSidebar: RegisterElement;
   spanToPixels: SpanToPixels;
   pixelsToSpan: PixelsToSpan;
   getSpanFromScreenX: GetSpanFromScreenX;

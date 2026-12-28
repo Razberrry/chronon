@@ -7,10 +7,13 @@ export const useTimelinePan = ({
   pixelsToSpan,
   getSpanFromScreenXForRange,
   setRange,
+  viewportWidth,
   zoomLimits,
 }: TimelinePanOptions): OnPanEnd =>
   useCallback<OnPanEnd>(
     (event) => {
+      if (!viewportWidth) return;
+
       setRange((prevRange) => {
         const applyDirection = (delta: number) =>
           pixelsToSpan(delta, prevRange) * directionSign;
@@ -86,6 +89,7 @@ export const useTimelinePan = ({
       pixelsToSpan,
       getSpanFromScreenXForRange,
       setRange,
+      viewportWidth,
       zoomLimits,
     ]
   );

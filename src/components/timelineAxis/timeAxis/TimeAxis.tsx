@@ -19,7 +19,8 @@ export const TimeAxis: React.FC<TimeAxisProps> = ({
   startElement,
   classes,
 }) => {
-  const { range, direction, sidebarWidth, spanToPixels } = useTimelineContext();
+  const { range, direction, sidebarWidth, viewportWidth, spanToPixels } =
+    useTimelineContext();
   const side: "left" | "right" = direction === "rtl" ? "right" : "left";
 
   const markers: Marker[] = useMemo(
@@ -43,14 +44,15 @@ export const TimeAxis: React.FC<TimeAxisProps> = ({
         {startElement}
       </div>
       <div className={clsx("TlTimeline-timeAxis", classes?.timeAxis)}>
-        {markers.map((marker) => (
-          <AxisLabel
-            side={side}
-            marker={marker}
-            key={marker.date.getTime()}
-            className={classes?.axisLabel}
-          />
-        ))}
+        {!!viewportWidth &&
+          markers.map((marker) => (
+            <AxisLabel
+              side={side}
+              marker={marker}
+              key={marker.date.getTime()}
+              className={classes?.axisLabel}
+            />
+          ))}
       </div>
     </div>
   );

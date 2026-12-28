@@ -1,8 +1,8 @@
 import React from "react";
 import { hoursToMilliseconds, max } from "date-fns";
 
-import { TimeCursor } from "./components/timeCursor/timeCursor";
-import { TimeAxis } from "./components/timelineAxis/timeAxis/timeAxis";
+import { TimeCursor } from "./components/timeCursor/TimeCursor";
+import { TimeAxis } from "./components/timelineAxis/timeAxis/TimeAxis";
 import {
   HOUR_AXIS_MARKERS,
   TIME_AXIS_MARKERS,
@@ -14,7 +14,7 @@ import { Subrow } from "./components/subrow/Subrow";
 import { useTimelineBehavior } from "./hooks/useTimelineBehavior";
 import { useVisibleTimelineItems } from "./hooks/useVisibleTimelineItems";
 import type { ItemDefinition, RowDefinition } from "./types";
-import { Timeline } from "./components/timeline/timeline";
+import { Timeline } from "./components/timeline/Timeline";
 import { TimeGridLines } from "./components/timeGridLines/TimeGridLines";
 
 const GRID_LINE_DEFINITIONS = [

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 
 import { isHitZoomLimitation, isZoomGesture } from "./zoomUtils";
 import { useTimelineContext } from "../context/timelineContext";
@@ -21,7 +21,7 @@ export const useTimelineWheelZoom = ({ enqueuePanEnd }: WheelZoomQueue): void =>
     rangeRef.current = range;
   }, [range]);
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     const timelineElement = timelineRef.current;
     if (!timelineElement) return;
 
