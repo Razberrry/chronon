@@ -1,11 +1,11 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
+    "rootDir": "src",
     "emitDeclarationOnly": true,
     "declaration": true,
-    "declarationDir": "dist",
-    "outDir": "dist"
+    "declarationDir": "dist/types",
+    "outDir": "dist/types"
   },
-  "include": ["src/index.ts", "src/**/*.d.ts"],
-  "exclude": ["src/App.tsx", "src/TimelineExample.tsx", "src/main.tsx"]
+  "include": ["src/index.ts", "src/**/*.d.ts"]
 }

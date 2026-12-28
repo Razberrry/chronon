@@ -4,7 +4,7 @@ import type {
   SetStateAction,
 } from "react";
 
-import { Range } from ".";
+import type { Range } from ".";
 
 export interface PanEndEvent {
   clientX?: number;
@@ -33,10 +33,14 @@ export interface ZoomLimits {
 
 export type ZoomLimitsConfig = Partial<ZoomLimits>;
 
-export type RegisterElement = (element: HTMLElement) => () => void;
+export type RegisterElement = (
+  element: HTMLElement,
+  preferred?: boolean
+) => (keepWidth?: boolean) => void;
 
 export interface TimelineGeometry {
   timelineRef: MutableRefObject<HTMLElement | null>;
+  timelineElement: HTMLElement | null;
   setTimelineRef: (element: HTMLElement | null) => void;
   viewportRef: MutableRefObject<HTMLElement | null>;
   setViewportRef: (element: HTMLElement | null) => void;
@@ -46,6 +50,7 @@ export interface TimelineGeometry {
   registerSidebar: RegisterElement;
   sidebarWidth: number;
   direction: CanvasDirection;
+  setDirection: (direction: CanvasDirection) => void;
   directionSign: number;
   viewportWidth: number;
 }
@@ -63,27 +68,13 @@ export interface TimelinePanOptions {
   pixelsToSpan: PixelsToSpan;
   getSpanFromScreenXForRange: GetSpanFromScreenXForRange;
   setRange: SetRange;
-  viewportWidth: number;
   zoomLimits: ZoomLimits;
 }
 
-export interface TimelineContext {
+export interface TimelineContext
+  extends Omit<TimelineGeometry, "directionSign">,
+    Omit<TimelineConversions, "getSpanFromScreenXForRange"> {
   range: Range;
-  direction: CanvasDirection;
-  timelineRef: MutableRefObject<HTMLElement | null>;
-  setTimelineRef: (element: HTMLElement | null) => void;
-  viewportRef: MutableRefObject<HTMLElement | null>;
-  setViewportRef: (element: HTMLElement | null) => void;
-  registerViewport: RegisterElement;
-  viewportWidth: number;
-  sidebarWidth: number;
-  sidebarRef: MutableRefObject<HTMLElement | null>;
-  setSidebarRef: (element: HTMLElement | null) => void;
-  registerSidebar: RegisterElement;
-  spanToPixels: SpanToPixels;
-  pixelsToSpan: PixelsToSpan;
-  getSpanFromScreenX: GetSpanFromScreenX;
-  getDeltaXFromScreenX: GetDeltaXFromScreenX;
   onPanEnd: OnPanEnd;
   setRange: SetRange;
   zoomLimits: ZoomLimits;

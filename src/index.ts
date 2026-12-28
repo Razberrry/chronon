@@ -1,36 +1,44 @@
-export { Item } from "./components/item/item";
+export { default as Item } from "./components/item/item";
 export type { ItemProps } from "./components/item/item";
 export { useItem } from "./components/item/useItem";
 
-export { SimpleItem } from "./components/simpleItem/simpleItem";
+export { default as SimpleItem } from "./components/simpleItem/simpleItem";
 export type { ItemProps as SimpleItemProps } from "./components/simpleItem/simpleItem";
-export { useSimpleItem as useItemWrapper } from "./components/simpleItem/useSimpleItem";
+export {
+  useSimpleItem,
+  /** @deprecated Use `useSimpleItem`. */
+  useSimpleItem as useItemWrapper,
+} from "./components/simpleItem/useSimpleItem";
 
-export { Row } from "./components/Row/row";
+export { default as Row } from "./components/Row/row";
 export type { RowProps } from "./components/Row/row";
-export { VirtualizedRow } from "./components/Row/virtualizedRow";
+export { default as VirtualizedRow } from "./components/Row/virtualizedRow";
 export type { VirtualizedRowProps } from "./components/Row/virtualizedRow";
-export { LazyList } from "./components/lazyList/LazyList";
+export { default as LazyList } from "./components/lazyList/LazyList";
 export type { LazyListProps } from "./components/lazyList/LazyList";
 export { useLazyListState } from "./components/lazyList/useLazyListState";
-export { Sidebar } from "./components/sidebar/Sidebar";
+export { default as Sidebar } from "./components/sidebar/Sidebar";
 export type { SidebarProps } from "./components/sidebar/Sidebar";
-export { Subrow } from "./components/subrow/Subrow";
+export { default as Subrow } from "./components/subrow/Subrow";
 export type { SubrowProps } from "./components/subrow/Subrow";
-export { Timeline } from "./components/timeline/Timeline";
+export { default as Timeline } from "./components/timeline/Timeline";
+export type { TimelineContainerProps } from "./components/timeline/Timeline";
 
-export { TimeCursor } from "./components/timeCursor/TimeCursor";
+export { default as TimeCursor } from "./components/timeCursor/TimeCursor";
 export type { TimeCursorProps } from "./components/timeCursor/TimeCursor";
-export { TimeGridLines } from "./components/timeGridLines/TimeGridLines";
+export { default as TimeGridLines } from "./components/timeGridLines/TimeGridLines";
 export type { TimeGridLinesProps } from "./components/timeGridLines/TimeGridLines";
-export { TimeAxis } from "./components/timelineAxis/timeAxis/TimeAxis";
+export { default as TimeAxis } from "./components/timelineAxis/timeAxis/TimeAxis";
 export type { TimeAxisProps } from "./components/timelineAxis/timeAxis/TimeAxis";
 export * from "./components/timelineAxis/timelineAxisTypes";
 export * from "./components/timelineAxis/timelineAxisHelpers";
 export {
   TIME_AXIS_MARKERS,
   HOUR_AXIS_MARKERS,
+  createTimeAxisMarkers,
+  createHourAxisMarkers,
 } from "./components/timelineAxis/timelineAxisMarkerDefinition";
+export type { AxisMarkerOptions } from "./components/timelineAxis/timelineAxisMarkerDefinition";
 export { default as SimpleTickLabel } from "./components/timelineAxis/justTick/simpleTickLabel";
 export { default as TickWithLineLabel } from "./components/timelineAxis/tickWithLineLabel/tickWithLineLabel";
 
@@ -46,7 +54,6 @@ export * from "./hooks/zoomUtils";
 export { TimelineContextProvider } from "./context/timelineContext";
 
 export * from "./types";
-export * from "./types/TimelineClasses";
 
 export {
   generateRows,

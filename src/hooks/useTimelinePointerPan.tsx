@@ -1,8 +1,12 @@
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 
 import { useTimelineContext } from "../context/timelineContext";
 
 const DRAG_THRESHOLD_PX = 3;
+
+const isTextControl = (target: EventTarget | null): boolean =>
+  target instanceof HTMLElement &&
+  (target.isContentEditable || target.closest("input, textarea, select") !== null);
 
 type DragPhase = "idle" | "pressed" | "dragging";
 
@@ -19,11 +23,11 @@ export const useTimelinePointerPan = ({
   enqueuePanEnd,
   flushPanEnd,
 }: PointerPanQueue): void => {
-  const { timelineRef } = useTimelineContext();
+  const { timelineElement } = useTimelineContext();
 
-  useEffect(() => {
-    const timelineElement = timelineRef.current;
+  useLayoutEffect(() => {
     if (!timelineElement) return;
+    const element = timelineElement;
 
     let phase: DragPhase = "idle";
     let activePointerId: number | null = null;
@@ -32,8 +36,8 @@ export const useTimelinePointerPan = ({
     let suppressNextClick = false;
 
     const setDraggingStyles = (enabled: boolean): void => {
-      timelineElement.style.cursor = enabled ? "grabbing" : "";
-      timelineElement.style.userSelect = enabled ? "none" : "";
+      element.style.cursor = enabled ? "grabbing" : "";
+      element.style.userSelect = enabled ? "none" : "";
     };
 
     const isActivePointerEvent = (event: PointerEvent): boolean =>
@@ -45,7 +49,7 @@ export const useTimelinePointerPan = ({
     const detachWindowListeners = (): void => {
       window.removeEventListener("pointerup", handlePointerEndEvent, true);
       window.removeEventListener("pointercancel", handlePointerEndEvent, true);
-      window.removeEventListener("pointermove", handleWindowPointerMove, true);
+      window.removeEventListener("pointermove", handlePointerMove, true);
       window.removeEventListener("mouseout", handleWindowMouseOut, true);
       window.removeEventListener("blur", handleWindowBlur);
     };
@@ -53,12 +57,12 @@ export const useTimelinePointerPan = ({
     const attachWindowListeners = (): void => {
       window.addEventListener("pointerup", handlePointerEndEvent, true);
       window.addEventListener("pointercancel", handlePointerEndEvent, true);
-      window.addEventListener("pointermove", handleWindowPointerMove, true);
+      window.addEventListener("pointermove", handlePointerMove, true);
       window.addEventListener("mouseout", handleWindowMouseOut, true);
       window.addEventListener("blur", handleWindowBlur);
     };
 
-    const endPointerSession = (): void => {
+    const endPointerSession = (willClick = false): void => {
       if (phase === "idle") return;
 
       const wasDragging = phase === "dragging";
@@ -69,16 +73,14 @@ export const useTimelinePointerPan = ({
 
       if (activePointerId !== null) {
         try {
-          timelineElement.releasePointerCapture?.(activePointerId);
+          element.releasePointerCapture?.(activePointerId);
         } catch {}
       }
 
       activePointerId = null;
       setDraggingStyles(false);
 
-      if (wasDragging) {
-        suppressNextClick = true;
-      }
+      suppressNextClick = wasDragging && willClick;
     };
 
     const endSessionIfMouseReleased = (event: PointerEvent): boolean => {
@@ -90,20 +92,18 @@ export const useTimelinePointerPan = ({
     };
 
     function handlePointerDown(event: PointerEvent): void {
+      // A touch drag has no click after it, so the flag could still be set.
+      suppressNextClick = false;
       if (event.button !== 0) return;
       if (phase !== "idle") return;
+      if (isTextControl(event.target)) return;
 
-      suppressNextClick = false;
       phase = "pressed";
       activePointerId = event.pointerId;
       pointerDownClientX = event.clientX;
       lastKnownClientX = event.clientX;
 
       attachWindowListeners();
-    }
-
-    function handlePointerEnter(event: PointerEvent): void {
-      endSessionIfMouseReleased(event);
     }
 
     function handlePointerMove(event: PointerEvent): void {
@@ -123,7 +123,7 @@ export const useTimelinePointerPan = ({
 
         phase = "dragging";
         try {
-          timelineElement.setPointerCapture?.(event.pointerId);
+          element.setPointerCapture?.(event.pointerId);
         } catch {
           // ignore
         }
@@ -138,11 +138,9 @@ export const useTimelinePointerPan = ({
     function handlePointerEndEvent(event: PointerEvent): void {
       if (phase === "idle") return;
       if (!isActivePointerEvent(event)) return;
-      endPointerSession();
-    }
-
-    function handleWindowPointerMove(event: PointerEvent): void {
-      endSessionIfMouseReleased(event);
+      // Also bubbles up from children, which doesn't end the drag.
+      if (event.type === "lostpointercapture" && event.target !== element) return;
+      endPointerSession(event.type === "pointerup");
     }
 
     function handleWindowMouseOut(event: MouseEvent): void {
@@ -158,41 +156,28 @@ export const useTimelinePointerPan = ({
     function handleClickCapture(event: MouseEvent): void {
       if (!suppressNextClick) return;
       suppressNextClick = false;
+      if (event.detail === 0) return;
       event.stopPropagation();
       event.preventDefault();
     }
 
-    timelineElement.addEventListener("pointerdown", handlePointerDown, {
+    element.addEventListener("pointerdown", handlePointerDown, {
       passive: false,
     });
-    timelineElement.addEventListener("pointerenter", handlePointerEnter);
-    timelineElement.addEventListener("pointermove", handlePointerMove, {
-      passive: false,
-    });
-    timelineElement.addEventListener("pointerup", handlePointerEndEvent);
-    timelineElement.addEventListener("pointercancel", handlePointerEndEvent);
-    timelineElement.addEventListener(
+    element.addEventListener(
       "lostpointercapture",
       handlePointerEndEvent
     );
-    timelineElement.addEventListener("click", handleClickCapture, true);
+    element.addEventListener("click", handleClickCapture, true);
 
     return () => {
       endPointerSession();
-      timelineElement.removeEventListener("pointerdown", handlePointerDown);
-      timelineElement.removeEventListener("pointerenter", handlePointerEnter);
-      timelineElement.removeEventListener("pointermove", handlePointerMove);
-      timelineElement.removeEventListener("pointerup", handlePointerEndEvent);
-      timelineElement.removeEventListener(
-        "pointercancel",
-        handlePointerEndEvent
-      );
-      timelineElement.removeEventListener(
+      element.removeEventListener("pointerdown", handlePointerDown);
+      element.removeEventListener(
         "lostpointercapture",
         handlePointerEndEvent
       );
-      timelineElement.removeEventListener("click", handleClickCapture, true);
-      setDraggingStyles(false);
+      element.removeEventListener("click", handleClickCapture, true);
     };
-  }, [timelineRef, enqueuePanEnd, flushPanEnd]);
+  }, [timelineElement, enqueuePanEnd, flushPanEnd]);
 };

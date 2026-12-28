@@ -8,7 +8,7 @@ export interface TimeGridLinesProps {
   gridLineDefinitions: GridLineDefinition[];
 }
 
-export const TimeGridLines: React.FC<TimeGridLinesProps> = ({ gridLineDefinitions }) => {
+const TimeGridLines: React.FC<TimeGridLinesProps> = ({ gridLineDefinitions }) => {
   const { range, direction, spanToPixels } = useTimelineContext();
   const side: "left" | "right" = direction === "rtl" ? "right" : "left";
 
@@ -31,3 +31,5 @@ export const TimeGridLines: React.FC<TimeGridLinesProps> = ({ gridLineDefinition
     </>
   );
 };
+
+export default TimeGridLines;

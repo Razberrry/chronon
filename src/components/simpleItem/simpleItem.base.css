@@ -1,9 +1,9 @@
-.TlTimeline-simple-item {
-  position: absolute;
-  inset-block-start: 0;
-  height: fit-content;
-  touch-action: none;
-  inline-size: var(--tl-item-width, auto);
-  inset-inline-start: var(--tl-item-inset-start, 0px);
-  height: 100%;
+@layer chronon-timeline {
+  .TlTimeline-simple-item {
+    inline-size: var(--tl-item-width, auto);
+    inset-inline-start: var(--tl-item-inset-start, 0px);
+    inset-block-start: 0;
+    touch-action: pan-y;
+    height: 100%;
+  }
 }

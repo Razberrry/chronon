@@ -1,34 +1,19 @@
-import { useTimelineContext } from "../../context/timelineContext";
-import type { Span } from "../../types";
+import type { ItemDefinition } from "../../types";
+import { type ItemPosition, useSimpleItem } from "../simpleItem/useSimpleItem";
 
-export type UseItemProps = {
-  span: Span;
-};
-
-export type UseItemComputed = {
-  insetStartPixels: number;
-  insetEndPixels: number;
-  widthPixels: number;
+export type UseItemComputed = ItemPosition & {
   paddingStartPixels: number;
   paddingEndPixels: number;
 };
 
-export const useItem = ({ span }: UseItemProps): UseItemComputed => {
-  const { range, spanToPixels } = useTimelineContext();
-
-  const insetStartPixels = spanToPixels(span.start - range.start);
-  const insetEndPixels = spanToPixels(range.end - span.end);
-
-  const widthPixels = spanToPixels(span.end - span.start);
-
-  const paddingStartPixels = insetStartPixels < 0 ? -insetStartPixels : 0;
-  const paddingEndPixels = insetEndPixels < 0 ? -insetEndPixels : 0;
+export const useItem = ({
+  span,
+}: Pick<ItemDefinition, "span">): UseItemComputed => {
+  const position = useSimpleItem({ span });
 
   return {
-    insetStartPixels,
-    insetEndPixels,
-    widthPixels,
-    paddingStartPixels,
-    paddingEndPixels,
+    ...position,
+    paddingStartPixels: Math.max(0, -position.insetStartPixels),
+    paddingEndPixels: Math.max(0, -position.insetEndPixels),
   };
 };

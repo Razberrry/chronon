@@ -1,8 +1,17 @@
-.TlTimeline-cursor {
-  position: absolute;
-  inset-block: 0;
-  inline-size: 2px;
-  transform: translateX(-50%);
-  background: rgba(255, 255, 255, 1);
-  z-index: 3;
+@layer chronon-timeline {
+  .TlTimeline-cursor {
+    inset-block: 0;
+    inline-size: 2px;
+    pointer-events: none;
+    background: rgba(255, 255, 255, 1);
+    z-index: 3;
+  }
+
+  .TlTimeline-cursor--left {
+    transform: translateX(-50%);
+  }
+
+  .TlTimeline-cursor--right {
+    transform: translateX(50%);
+  }
 }

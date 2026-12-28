@@ -5,7 +5,6 @@ import { hoursToMilliseconds } from "date-fns";
 import { useTimelineContext } from "../context/timelineContext";
 import type { ItemDefinition, RowDefinition } from "../types";
 import {
-  filterItemsBySpan,
   groupItemsToSubrows,
   mapItemsToFullDaySpans,
 } from "../utils";
@@ -27,24 +26,21 @@ export const useVisibleTimelineItems = ({
 }: UseVisibleTimelineItemsParams): UseVisibleTimelineItemsResult => {
   const { range } = useTimelineContext();
 
-  const isWeekly = useMemo(
-    () => hoursToMilliseconds(7 * 24) <= range.end - range.start,
-    [range]
-  );
+  const isWeekly =
+    Math.round(range.end - range.start) >= hoursToMilliseconds(7 * 24);
 
-  const visibleItems = useMemo(
-    () => filterItemsBySpan(items, range),
-    [items, range.start, range.end]
-  );
-
-  const itemsToGroup = useMemo(
-    () => (isWeekly ? mapItemsToFullDaySpans(visibleItems) : visibleItems),
-    [visibleItems, isWeekly]
+  const displayedItems = useMemo(
+    () => (isWeekly ? mapItemsToFullDaySpans(items) : items),
+    [items, isWeekly]
   );
 
   const subrowsByRow = useMemo(
-    () => groupItemsToSubrows(itemsToGroup),
-    [itemsToGroup]
+    () =>
+      groupItemsToSubrows(displayedItems, {
+        start: range.start,
+        end: range.end,
+      }),
+    [displayedItems, range.start, range.end]
   );
 
   const rowIdWithMostVisibleLanes = useMemo(() => {

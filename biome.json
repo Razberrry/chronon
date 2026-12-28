@@ -1,4 +1,28 @@
 {
-	"$schema": "https://biomejs.dev/schemas/1.8.0/schema.json",
-	"extends": ["@repo/biome-config/biome"]
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "files": {
+    "includes": [
+      "src/**",
+      "example/**",
+      "*.ts",
+      "*.mjs"
+    ]
+  },
+  "formatter": {
+    "enabled": false
+  },
+  "assist": {
+    "enabled": false
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "correctness": {
+        "noUnusedImports": "off"
+      },
+      "style": {
+        "useImportType": "off"
+      }
+    }
+  }
 }

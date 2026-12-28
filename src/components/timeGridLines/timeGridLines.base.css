@@ -1,18 +1,20 @@
-.TlTimeline-gridLine {
-  position: absolute;
-  inset-block: 0;
-  inline-size: 1px;
-  pointer-events: none;
-  z-index: 1;
-  background: rgba(255, 255, 255, 0.12);
-}
+@layer chronon-timeline {
+  .TlTimeline-gridLine {
+    position: absolute;
+    inset-block: 0;
+    inline-size: 1px;
+    pointer-events: none;
+    z-index: 1;
+    background: rgba(255, 255, 255, 0.12);
+  }
 
-.TlTimeline-gridLine--left {
-  left: var(--tl-grid-line-side-delta, 0px);
-  transform: translateX(-50%);
-}
+  .TlTimeline-gridLine--left {
+    left: var(--tl-grid-line-side-delta, 0px);
+    transform: translateX(-50%);
+  }
 
-.TlTimeline-gridLine--right {
-  right: var(--tl-grid-line-side-delta, 0px);
-  transform: translateX(50%);
+  .TlTimeline-gridLine--right {
+    right: var(--tl-grid-line-side-delta, 0px);
+    transform: translateX(50%);
+  }
 }

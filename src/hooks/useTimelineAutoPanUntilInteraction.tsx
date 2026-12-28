@@ -1,83 +1,69 @@
-import { useEffect, useRef } from "react";
-import { isZoomGesture} from "./zoomUtils";
-import { useTimelineContext } from "../context/timelineContext";
+import { useLayoutEffect, useRef } from "react";
 
+import { useTimelineContext } from "../context/timelineContext";
+import { isZoomGesture } from "./zoomUtils";
 
 const AUTOPAN_INTERVAL_MILLISECONDS = 1000;
 
-
 export const useTimelineAutoPanUntilInteraction = (): void => {
-  const { timelineRef, setRange } = useTimelineContext();
-
+  const { timelineElement, setRange } = useTimelineContext();
   const hasUserInteractedRef = useRef(false);
-  const autopanTimerIdRef = useRef<number | null>(null);
 
-  useEffect(() => {
-    const timelineElement = timelineRef.current;
-    if (!timelineElement) return;
+  useLayoutEffect(() => {
+    if (!timelineElement || hasUserInteractedRef.current) return;
 
-    const isDocumentVisible = (): boolean =>
-      typeof document === "undefined" || document.visibilityState === "visible";
+    let timerId: number | undefined;
+    let lastPanTime = Date.now();
 
-    const stopAutopan = (): void => {
-      if (autopanTimerIdRef.current !== null) {
-        window.clearInterval(autopanTimerIdRef.current);
-        autopanTimerIdRef.current = null;
-      }
-      hasUserInteractedRef.current = true;
+    const panToNow = (): void => {
+      const now = Date.now();
+      const elapsed = now - lastPanTime;
+      lastPanTime = now;
+      setRange((range) => ({
+        start: range.start + elapsed,
+        end: range.end + elapsed,
+      }));
     };
 
-    const startAutopanIfNeeded = (): void => {
-      if (hasUserInteractedRef.current) return;
-      if (autopanTimerIdRef.current !== null) return;
-      if (!isDocumentVisible()) return;
-
-      autopanTimerIdRef.current = window.setInterval(() => {
-        setRange((previousRange) => {
-          const newRange = {
-            start: previousRange.start + AUTOPAN_INTERVAL_MILLISECONDS,
-            end: previousRange.end + AUTOPAN_INTERVAL_MILLISECONDS,
-          };
-          return newRange;
-        });
-      }, AUTOPAN_INTERVAL_MILLISECONDS);
+    const pause = (): void => {
+      window.clearInterval(timerId);
+      timerId = undefined;
     };
 
-    startAutopanIfNeeded();
+    const resume = (): void => {
+      if (timerId !== undefined || hasUserInteractedRef.current) return;
+      timerId = window.setInterval(panToNow, AUTOPAN_INTERVAL_MILLISECONDS);
+    };
 
     const handleVisibilityChange = (): void => {
-      if (isDocumentVisible()) {
-        startAutopanIfNeeded();
-      } else {
-        stopAutopan();
+      if (document.visibilityState !== "visible") {
+        pause();
+      } else if (!hasUserInteractedRef.current) {
+        panToNow();
+        resume();
       }
     };
 
-    const handlePointerDown = (): void => {
-      stopAutopan();
+    const stop = (): void => {
+      hasUserInteractedRef.current = true;
+      pause();
     };
 
-    const handleWheelToStopOnZoomOut = (event: WheelEvent): void => {
-      if (!isZoomGesture(event)) return;
-        stopAutopan();
+    const handleWheel = (event: WheelEvent): void => {
+      if (isZoomGesture(event)) stop();
     };
 
-    timelineElement.addEventListener("pointerdown", handlePointerDown, { passive: true });
-    timelineElement.addEventListener("wheel", handleWheelToStopOnZoomOut, { passive: true });
-    if (typeof document !== "undefined") {
-      document.addEventListener("visibilitychange", handleVisibilityChange);
-    }
+    if (document.visibilityState === "visible") resume();
+
+    timelineElement.addEventListener("pointerdown", stop, { passive: true });
+    timelineElement.addEventListener("wheel", handleWheel, { passive: true });
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
-      timelineElement.removeEventListener("pointerdown", handlePointerDown);
-      timelineElement.removeEventListener("wheel", handleWheelToStopOnZoomOut);
-      if (typeof document !== "undefined") {
-        document.removeEventListener("visibilitychange", handleVisibilityChange);
-      }
-      if (autopanTimerIdRef.current !== null) {
-        window.clearInterval(autopanTimerIdRef.current);
-        autopanTimerIdRef.current = null;
-      }
+      pause();
+      timelineElement.removeEventListener("pointerdown", stop);
+      timelineElement.removeEventListener("wheel", handleWheel);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, [timelineRef, setRange]);
+  }, [timelineElement, setRange]);
 };

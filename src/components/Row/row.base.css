@@ -1,33 +1,33 @@
-.TlTimeline-rowWrapper {
-  display: inline-flex;
-  flex: 1 1 0;
-}
+@layer chronon-timeline {
+  .TlTimeline-rowWrapper {
+    display: flex;
+    flex: 1 1 0;
+  }
 
-.TlTimeline-rowSidebar {
-  position: relative;
-  display: flex;
-}
+  .TlTimeline-rowSidebar {
+    position: relative;
+    display: flex;
+  }
 
-.TlTimeline-rowSidebarSpacer {
-  inline-size: var(--tl-row-sidebar-width, 0px);
-  flex: 0 0 var(--tl-row-sidebar-width, 0px);
-}
+  .TlTimeline-rowSidebarSpacer {
+    inline-size: var(--tl-row-sidebar-width, 0px);
+    flex: 0 0 var(--tl-row-sidebar-width, 0px);
+  }
 
-:where(.TlTimeline-rowContent) {
-  flex: 1;
-}
+  .TlTimeline-rowContent {
+    flex: 1;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    touch-action: pan-y;
+    overflow-x: hidden;
+  }
 
-.TlTimeline-rowContent {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  overflow-y: auto;
-  overflow-x: hidden;
-}
-
-.TlTimeline-rowContentInner {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 auto;
+  .TlTimeline-rowContentInner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+  }
 }

@@ -2,11 +2,11 @@ import React, { useMemo } from "react";
 import clsx from "clsx";
 
 import "./timeAxis.base.css";
-import { Marker, MarkerDefinition } from "../timelineAxisTypes";
+import type { Marker, MarkerDefinition } from "../timelineAxisTypes";
 import AxisLabel from "../axisLabel/AxisLabel";
 import { computeMarkers } from "../timelineAxisHelpers";
 import { useTimelineContext } from "../../../context/timelineContext";
-import type { TimelineAxisClasses } from "../../../types/TimelineClasses";
+import type { TimelineAxisClasses } from "../../../types";
 
 export interface TimeAxisProps {
   timeAxisMarkers: MarkerDefinition[];
@@ -14,7 +14,7 @@ export interface TimeAxisProps {
   classes?: TimelineAxisClasses;
 }
 
-export const TimeAxis: React.FC<TimeAxisProps> = ({
+const TimeAxis: React.FC<TimeAxisProps> = ({
   timeAxisMarkers,
   startElement,
   classes,
@@ -38,13 +38,14 @@ export const TimeAxis: React.FC<TimeAxisProps> = ({
         style={
           {
             "--tl-time-axis-startElement-width": `${sidebarWidth}px`,
+            boxSizing: "border-box",
           } as React.CSSProperties
         }
       >
         {startElement}
       </div>
       <div className={clsx("TlTimeline-timeAxis", classes?.timeAxis)}>
-        {!!viewportWidth &&
+        {viewportWidth > 0 &&
           markers.map((marker) => (
             <AxisLabel
               side={side}
@@ -57,3 +58,5 @@ export const TimeAxis: React.FC<TimeAxisProps> = ({
     </div>
   );
 };
+
+export default TimeAxis;

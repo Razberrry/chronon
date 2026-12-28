@@ -1,2 +1,9 @@
-.TlTimeline-sidebar {
+@layer chronon-timeline {
+  .TlTimeline-sidebar {
+    box-sizing: border-box;
+    inline-size: 5rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }

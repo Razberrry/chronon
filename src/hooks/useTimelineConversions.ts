@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { MutableRefObject } from "react";
-import {
+import type {
   TimelineConversions,
   Range,
   GetDeltaXFromScreenX,
@@ -30,7 +30,7 @@ export const useTimelineConversions = ({
   viewportWidth,
 }: UseTimelineConversionsParams): TimelineConversions =>
   useMemo<TimelineConversions>(() => {
-    const safeViewport = Math.max(1, viewportWidth);
+    const isMeasured = viewportWidth > 0;
     const sideName = direction === "rtl" ? "right" : "left";
     const sidebarOffset = sidebarWidth * directionSign;
 
@@ -38,10 +38,10 @@ export const useTimelineConversions = ({
       Math.max(1, targetRange.end - targetRange.start);
 
     const spanToPixels: SpanToPixels = (span, customRange = range) =>
-      span * (safeViewport / duration(customRange));
+      isMeasured ? span * (viewportWidth / duration(customRange)) : 0;
 
     const pixelsToSpan: PixelsToSpan = (pixels, customRange = range) =>
-      pixels * (duration(customRange) / safeViewport);
+      isMeasured ? pixels * (duration(customRange) / viewportWidth) : 0;
 
     const getDeltaXFromScreenX: GetDeltaXFromScreenX = (screenX) => {
       const viewportElement = viewportRef.current;

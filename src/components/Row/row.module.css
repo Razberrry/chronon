@@ -1,3 +1,5 @@
-.rowContentBorder {
-  height: 400px;
+@layer chronon-timeline {
+  .rowContentDefaultHeight {
+    height: var(--tl-row-height, 400px);
+  }
 }

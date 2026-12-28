@@ -1,3 +1,7 @@
+export type TimelineClasses = {
+  timeline?: string;
+};
+
 export type TimelineRowClasses = {
   wrapper?: string;
   sidebar?: string;
@@ -18,6 +22,7 @@ export type TimelineItemClasses = {
   innerContainer?: string;
 };
 
+/** @deprecated The toolbar no longer exists; this type does nothing. */
 export type TimelineRangeToolbarClasses = {
   toolbar?: string;
   button?: string;

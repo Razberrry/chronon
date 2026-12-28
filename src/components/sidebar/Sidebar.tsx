@@ -1,18 +1,19 @@
 import React from "react";
 import clsx from "clsx";
+
 import "./sidebar.base.css";
-import { RowDefinition } from "../../types";
-import type { TimelineSidebarClasses } from "../../types/TimelineClasses";
+import type { RowDefinition, TimelineSidebarClasses } from "../../types";
 
 export interface SidebarProps {
   row: RowDefinition;
+  children?: React.ReactNode;
   classes?: TimelineSidebarClasses;
-};
+}
 
-export const Sidebar = ({ row, classes }: SidebarProps) => {
-  return (
-    <div className={clsx("TlTimeline-sidebar", classes?.sidebar)}>
-      {`Subrow`}
-    </div>
-  );
-};
+const Sidebar = ({ row, children, classes }: SidebarProps) => (
+  <div className={clsx("TlTimeline-sidebar", classes?.sidebar)}>
+    {children ?? row.id}
+  </div>
+);
+
+export default Sidebar;
