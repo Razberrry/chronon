@@ -38,16 +38,20 @@ export const useScrollParent = (container: HTMLElement | null) => {
 
   useEffect(() => {
     if (!container) return;
-    const update = () => setScrollParent(findScrollParent(container));
-
     const handleScroll = ({ target }: Event) => {
       if (target === (scrollParent ?? document)) return;
-      if ((target as Node).contains(container)) update();
+      if ((target as Node).contains(container)) {
+        setScrollParent(findScrollParent(container));
+      }
     };
     document.addEventListener("scroll", handleScroll, true);
 
     const observer = new ResizeObserver(() => {
-      if (scrollParent && !isScrolling(scrollParent)) update();
+      if (scrollParent && !isScrolling(scrollParent)) {
+        requestAnimationFrame(() =>
+          setScrollParent(probeScrollParent(container))
+        );
+      }
     });
     if (scrollParent) observer.observe(scrollParent);
 

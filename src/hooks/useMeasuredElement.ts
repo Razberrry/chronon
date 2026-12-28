@@ -13,14 +13,16 @@ export const useMeasuredElement = (
   { enabled = true, preferred = true }: MeasuredElementOptions = {}
 ) => {
   const elementRef = useRef<HTMLDivElement>(null);
+  const enabledRef = useRef(enabled);
+  enabledRef.current = enabled;
   const isInLazyList = useContext(lazyListItemContext) !== null;
 
   useLayoutEffect(() => {
     if (!enabled || !elementRef.current) return;
     const withdraw = register(elementRef.current, preferred);
 
-    // Rows in a LazyList also unmount when they are only scrolled away.
-    return () => withdraw(isInLazyList);
+    // Still enabled means the row unmounted, so in a LazyList it only scrolled away.
+    return () => withdraw(isInLazyList && enabledRef.current);
   }, [register, enabled, preferred, isInLazyList]);
 
   return elementRef;

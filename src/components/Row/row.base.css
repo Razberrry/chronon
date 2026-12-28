@@ -1,6 +1,6 @@
 @layer chronon-timeline {
   .TlTimeline-rowWrapper {
-    display: inline-flex;
+    display: flex;
     flex: 1 1 0;
   }
 

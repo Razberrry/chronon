@@ -32,6 +32,8 @@ const Item = React.forwardRef<HTMLDivElement, ItemProps>(function Item(
     paddingEndPixels,
   } = useItem({ span });
 
+  const isCutOff = paddingStartPixels > 0 || paddingEndPixels > 0;
+
   const itemStyle = {
     "--tl-item-width": `${widthPixels}px`,
     "--tl-item-inset-start": `${insetStartPixels}px`,
@@ -50,7 +52,10 @@ const Item = React.forwardRef<HTMLDivElement, ItemProps>(function Item(
       className={clsx("TlTimeline-item", classes?.item)}
       style={combinedStyle}
     >
-      <div className="TlTimeline-itemOffset" style={OFFSET_STYLE}>
+      <div
+        className="TlTimeline-itemOffset"
+        style={isCutOff ? { ...OFFSET_STYLE, overflow: "hidden" } : OFFSET_STYLE}
+      >
         <div className={clsx("TlTimeline-itemContent", classes?.content)}>
           {children}
         </div>
