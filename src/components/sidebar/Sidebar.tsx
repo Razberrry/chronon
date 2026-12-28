@@ -6,7 +6,6 @@ import type { RowDefinition, TimelineSidebarClasses } from "../../types";
 
 export interface SidebarProps {
   row: RowDefinition;
-  /** Shown instead of the row's id. */
   children?: React.ReactNode;
   classes?: TimelineSidebarClasses;
 }

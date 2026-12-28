@@ -1,7 +1,6 @@
 @layer chronon-timeline {
   .TlTimeline-timeline {
     display: flex;
-    /* Horizontal swipes pan the timeline; vertical ones scroll the row. */
     touch-action: pan-y;
     overflow: hidden;
     position: relative;

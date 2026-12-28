@@ -108,7 +108,7 @@ const groupSortedItemsToSubrows = <
     addToSubrows(entry.subrows, entry.heap, item);
   }
 
-  // No prototype, so a row id such as "constructor" finds nothing.
+  // No prototype, so a row id like "constructor" is safe.
   const result: Record<string, T[][]> = Object.create(null);
   for (const [rowId, { subrows }] of state.entries()) {
     if (subrows.length) {

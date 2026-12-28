@@ -13,8 +13,7 @@ export interface ItemProps {
   style?: React.CSSProperties;
 }
 
-// Keeps content inside the visible range. On its own element and inline so that
-// user padding is added to it instead of replacing it.
+// Separate from the content, so it doesn't replace the user's padding.
 const OFFSET_STYLE: React.CSSProperties = {
   boxSizing: "border-box",
   paddingInlineStart: "var(--tl-item-pad-start, 0px)",

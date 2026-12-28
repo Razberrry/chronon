@@ -54,8 +54,6 @@ export const useTimelinePointerPan = ({
       window.removeEventListener("blur", handleWindowBlur);
     };
 
-    // On the window, because a fast drag can leave the timeline before it has
-    // captured the pointer.
     const attachWindowListeners = (): void => {
       window.addEventListener("pointerup", handlePointerEndEvent, true);
       window.addEventListener("pointercancel", handlePointerEndEvent, true);
@@ -94,8 +92,7 @@ export const useTimelinePointerPan = ({
     };
 
     function handlePointerDown(event: PointerEvent): void {
-      // Every press starts afresh. A touch drag isn't followed by a click, so
-      // what it left behind would otherwise cancel this press's click.
+      // A touch drag has no click after it, so the flag could still be set.
       suppressNextClick = false;
       if (event.button !== 0) return;
       if (phase !== "idle") return;
@@ -107,10 +104,6 @@ export const useTimelinePointerPan = ({
       lastKnownClientX = event.clientX;
 
       attachWindowListeners();
-    }
-
-    function handlePointerEnter(event: PointerEvent): void {
-      endSessionIfMouseReleased(event);
     }
 
     function handlePointerMove(event: PointerEvent): void {
@@ -145,8 +138,7 @@ export const useTimelinePointerPan = ({
     function handlePointerEndEvent(event: PointerEvent): void {
       if (phase === "idle") return;
       if (!isActivePointerEvent(event)) return;
-      // Capturing the pointer takes it from the touched child, whose own
-      // `lostpointercapture` bubbles up here. Only losing ours ends the drag.
+      // Also bubbles up from children, which doesn't end the drag.
       if (event.type === "lostpointercapture" && event.target !== element) return;
       endPointerSession(event.type === "pointerup");
     }
@@ -164,7 +156,6 @@ export const useTimelinePointerPan = ({
     function handleClickCapture(event: MouseEvent): void {
       if (!suppressNextClick) return;
       suppressNextClick = false;
-      // Keyboard and scripted clicks aren't the end of a drag.
       if (event.detail === 0) return;
       event.stopPropagation();
       event.preventDefault();
@@ -173,9 +164,6 @@ export const useTimelinePointerPan = ({
     element.addEventListener("pointerdown", handlePointerDown, {
       passive: false,
     });
-    element.addEventListener("pointerenter", handlePointerEnter);
-    element.addEventListener("pointerup", handlePointerEndEvent);
-    element.addEventListener("pointercancel", handlePointerEndEvent);
     element.addEventListener(
       "lostpointercapture",
       handlePointerEndEvent
@@ -185,18 +173,11 @@ export const useTimelinePointerPan = ({
     return () => {
       endPointerSession();
       element.removeEventListener("pointerdown", handlePointerDown);
-      element.removeEventListener("pointerenter", handlePointerEnter);
-      element.removeEventListener("pointerup", handlePointerEndEvent);
-      element.removeEventListener(
-        "pointercancel",
-        handlePointerEndEvent
-      );
       element.removeEventListener(
         "lostpointercapture",
         handlePointerEndEvent
       );
       element.removeEventListener("click", handleClickCapture, true);
-      setDraggingStyles(false);
     };
   }, [timelineElement, enqueuePanEnd, flushPanEnd]);
 };

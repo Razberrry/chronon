@@ -28,7 +28,6 @@ const computePositions = (
     )
     .sort((a, b) => b.value - a.value);
 
-  // Where definitions coincide, the one with the largest step wins.
   const definitionByTimestamp = new Map<number, GridLineDefinition>();
   for (const definition of applicableDefinitions) {
     for (const timestamp of getLocalTimeMarks(

@@ -1,6 +1,6 @@
 import { useContext, useLayoutEffect, useRef } from "react";
 
-import { lazyListMountedContext } from "../components/lazyList/lazyListMountedContext";
+import { lazyListItemContext } from "../components/lazyList/useLazyListState";
 import type { RegisterElement } from "../types";
 
 interface MeasuredElementOptions {
@@ -13,29 +13,15 @@ export const useMeasuredElement = (
   { enabled = true, preferred = true }: MeasuredElementOptions = {}
 ) => {
   const elementRef = useRef<HTMLDivElement>(null);
-  const isMountedRef = useRef(false);
-  const isLazyListMountedRef = useContext(lazyListMountedContext);
-
-  // Declared first, so that on unmount it is cleaned up before the next effect.
-  useLayoutEffect(() => {
-    isMountedRef.current = true;
-    return () => {
-      isMountedRef.current = false;
-    };
-  }, []);
+  const isInLazyList = useContext(lazyListItemContext) !== null;
 
   useLayoutEffect(() => {
     if (!enabled || !elementRef.current) return;
     const withdraw = register(elementRef.current, preferred);
 
-    return () => {
-      // A row that unmounts while its list stays is only scrolled out of view,
-      // so its width still holds.
-      const isOutOfView =
-        !isMountedRef.current && !!isLazyListMountedRef?.current;
-      withdraw(isOutOfView);
-    };
-  }, [register, enabled, preferred, isLazyListMountedRef]);
+    // Rows in a LazyList also unmount when they are only scrolled away.
+    return () => withdraw(isInLazyList);
+  }, [register, enabled, preferred, isInLazyList]);
 
   return elementRef;
 };

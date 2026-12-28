@@ -6,8 +6,7 @@ export default defineConfig({
   plugins: [
     react(),
     cssInjectedByJs({
-      // First in <head>, so the library's cascade layer has the lowest priority
-      // and user styles win, including those in layers such as Tailwind's.
+      // First in <head>, so user styles win.
       injectCodeFunction: (cssCode) => {
         if (typeof document === "undefined") return;
         const style = document.createElement("style");

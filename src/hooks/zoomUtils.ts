@@ -14,11 +14,9 @@ export const DEFAULT_ZOOM_LIMITS: ZoomLimits = {
 	maxRangeMilliseconds: hoursToMilliseconds(24 * 7),
 };
 
-/** Whether the gesture would push a range further past a limit it is already beyond. */
 export const isHitZoomLimitation = (
 	event: WheelEvent,
 	currentRangeSizeMilliseconds: number,
-	/** Unused: zooming no longer depends on the direction. */
 	_direction: CanvasDirection = "rtl",
 	limits: ZoomLimits = DEFAULT_ZOOM_LIMITS,
 ): boolean =>

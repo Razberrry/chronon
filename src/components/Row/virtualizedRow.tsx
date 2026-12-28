@@ -5,13 +5,10 @@ import TimeGridLines from "../timeGridLines/TimeGridLines";
 import type { RowProps } from "./row";
 import RowLayout from "./RowLayout";
 
-// The default minimum height of a subrow, 2.5rem.
 const DEFAULT_SUBROW_HEIGHT = 40;
 
 export interface VirtualizedRowProps extends RowProps {
-  /** Render only the subrows near the visible area. Off by default. */
   virtualizeSubrows?: boolean;
-  /** How many extra subrows to render above and below. */
   virtualSubrowOverscan?: number;
 }
 
@@ -40,7 +37,6 @@ const VirtualizedRow = React.forwardRef<HTMLDivElement, VirtualizedRowProps>(
       );
     }
 
-    // Grid lines span the whole row, so they can't be one of the virtual lanes.
     const childList = React.Children.toArray(children);
     const gridLines = childList.filter(isGridLines);
     const subrows = childList.filter((child) => !isGridLines(child));

@@ -1,16 +1,11 @@
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
-// Larger than any clock change, so no mark near the edges is missed.
 const CLOCK_CHANGE_MARGIN = 3 * 60 * MINUTE;
 
 const offsetAt = (timestamp: number) =>
   new Date(timestamp).getTimezoneOffset() * MINUTE;
 
-/**
- * The instants at which local clocks show `wallTime` (local time encoded as if
- * it were UTC). When clocks go back there are two; when they go forward the
- * time may not exist. Steps of a day or more always get exactly one.
- */
+// Clock changes make a local time happen twice, or not at all.
 const toInstants = (wallTime: number, step: number): number[] => {
   const offsets = [...new Set([offsetAt(wallTime - DAY), offsetAt(wallTime + DAY)])];
   const instants = offsets
@@ -22,7 +17,6 @@ const toInstants = (wallTime: number, step: number): number[] => {
   return [instants[0] ?? wallTime + offsets[0]];
 };
 
-/** Every multiple of `step` on the local clock, within the range. */
 export const getLocalTimeMarks = (
   step: number,
   rangeStart: number,

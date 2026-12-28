@@ -5,10 +5,6 @@ import { isZoomGesture } from "./zoomUtils";
 
 const AUTOPAN_INTERVAL_MILLISECONDS = 1000;
 
-/**
- * Moves the range along with the clock until the user pans or zooms. It pauses
- * while the tab is hidden and catches up when the tab is shown again.
- */
 export const useTimelineAutoPanUntilInteraction = (): void => {
   const { timelineElement, setRange } = useTimelineContext();
   const hasUserInteractedRef = useRef(false);

@@ -6,11 +6,9 @@ import RowLayout from "./RowLayout";
 export interface RowProps extends Omit<RowDefinition, "id"> {
   id?: RowDefinition["id"];
   children: React.ReactNode;
-  /** Drawn behind the subrows at the row's full height, such as grid lines. */
   background?: React.ReactNode;
   sidebar?: React.ReactNode;
   classes?: TimelineRowClasses;
-  /** Measure this row only if there is no other row to measure. */
   ignoreRefs?: boolean;
 }
 

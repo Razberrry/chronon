@@ -15,7 +15,6 @@ const TimeCursor = ({ at, classes }: TimeCursorProps) => {
     useTimelineContext();
 
   const time = at?.getTime();
-  // Written so that an invalid date (NaN) counts as not visible.
   const isVisible =
     viewportWidth > 0 &&
     time !== undefined &&

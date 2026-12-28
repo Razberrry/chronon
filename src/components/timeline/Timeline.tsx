@@ -22,8 +22,6 @@ const Timeline = React.forwardRef<HTMLDivElement, TimelineContainerProps>(
     const { setTimelineRef, setDirection } = useTimelineContext();
     const elementRef = useRef<HTMLDivElement | null>(null);
 
-    // Doesn't depend on `ref`, so a new ref callback on every render doesn't
-    // detach the timeline.
     const setElement = useCallback(
       (element: HTMLDivElement | null) => {
         elementRef.current = element;

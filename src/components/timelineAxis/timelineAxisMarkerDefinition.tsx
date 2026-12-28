@@ -6,7 +6,6 @@ import TickWithLineLabel from "./tickWithLineLabel/tickWithLineLabel";
 import type { MarkerDefinition } from "./timelineAxisTypes";
 
 export interface AxisMarkerOptions {
-  /** Language of weekday names, such as "en" or "he". */
   locale?: string;
 }
 

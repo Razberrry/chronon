@@ -33,11 +33,6 @@ export interface ZoomLimits {
 
 export type ZoomLimitsConfig = Partial<ZoomLimits>;
 
-/**
- * Offers an element for width measurement and returns a function that withdraws
- * it. Elements that aren't `preferred` are used only when no other is available.
- * Withdrawing with `keepWidth` keeps the last width if no element is left.
- */
 export type RegisterElement = (
   element: HTMLElement,
   preferred?: boolean
@@ -45,7 +40,6 @@ export type RegisterElement = (
 
 export interface TimelineGeometry {
   timelineRef: MutableRefObject<HTMLElement | null>;
-  /** The mounted timeline element, as state, for effects that depend on it. */
   timelineElement: HTMLElement | null;
   setTimelineRef: (element: HTMLElement | null) => void;
   viewportRef: MutableRefObject<HTMLElement | null>;
@@ -77,26 +71,10 @@ export interface TimelinePanOptions {
   zoomLimits: ZoomLimits;
 }
 
-export interface TimelineContext {
+export interface TimelineContext
+  extends Omit<TimelineGeometry, "directionSign">,
+    Omit<TimelineConversions, "getSpanFromScreenXForRange"> {
   range: Range;
-  direction: CanvasDirection;
-  setDirection: (direction: CanvasDirection) => void;
-  timelineRef: MutableRefObject<HTMLElement | null>;
-  /** The mounted timeline element, as state, for effects that depend on it. */
-  timelineElement: HTMLElement | null;
-  setTimelineRef: (element: HTMLElement | null) => void;
-  viewportRef: MutableRefObject<HTMLElement | null>;
-  setViewportRef: (element: HTMLElement | null) => void;
-  registerViewport: RegisterElement;
-  viewportWidth: number;
-  sidebarWidth: number;
-  sidebarRef: MutableRefObject<HTMLElement | null>;
-  setSidebarRef: (element: HTMLElement | null) => void;
-  registerSidebar: RegisterElement;
-  spanToPixels: SpanToPixels;
-  pixelsToSpan: PixelsToSpan;
-  getSpanFromScreenX: GetSpanFromScreenX;
-  getDeltaXFromScreenX: GetDeltaXFromScreenX;
   onPanEnd: OnPanEnd;
   setRange: SetRange;
   zoomLimits: ZoomLimits;

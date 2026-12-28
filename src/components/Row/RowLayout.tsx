@@ -12,7 +12,6 @@ interface RowLayoutProps extends RowProps {
   scrollContainerRef?: React.Ref<HTMLDivElement>;
 }
 
-/** The structure shared by `Row` and `VirtualizedRow`. */
 const RowLayout = React.forwardRef<HTMLDivElement, RowLayoutProps>(
   function RowLayout(
     {
@@ -34,8 +33,6 @@ const RowLayout = React.forwardRef<HTMLDivElement, RowLayoutProps>(
     const viewportRef = useMeasuredElement(registerViewport, {
       preferred: !ignoreRefs,
     });
-    // An empty sidebar takes its width from the measurement, so it can't be
-    // what is measured.
     const sidebarRef = useMeasuredElement(registerSidebar, {
       enabled: hasSidebar,
       preferred: !ignoreRefs,

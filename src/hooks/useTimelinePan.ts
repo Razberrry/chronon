@@ -5,10 +5,6 @@ import type { OnPanEnd, TimelinePanOptions } from "../types";
 const clamp = (value: number, min: number, max: number) =>
   Math.min(Math.max(value, min), max);
 
-/**
- * `deltaX` moves the range and never resizes it. `deltaY` resizes it around the
- * pointer; positive zooms in, whatever the text direction.
- */
 export const useTimelinePan = ({
   directionSign,
   pixelsToSpan,
@@ -24,8 +20,6 @@ export const useTimelinePan = ({
         const end = prevRange.end + shift;
 
         const duration = Math.max(1, prevRange.end - prevRange.start);
-        // A range that starts outside the limits may move towards them, but
-        // isn't forced inside.
         const nextDuration = clamp(
           duration - pixelsToSpan(event.deltaY, prevRange),
           Math.min(zoomLimits.minRangeMilliseconds, duration),

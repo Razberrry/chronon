@@ -30,7 +30,6 @@ export const useTimelineConversions = ({
   viewportWidth,
 }: UseTimelineConversionsParams): TimelineConversions =>
   useMemo<TimelineConversions>(() => {
-    // Until the viewport is measured there is no scale, so distances are 0.
     const isMeasured = viewportWidth > 0;
     const sideName = direction === "rtl" ? "right" : "left";
     const sidebarOffset = sidebarWidth * directionSign;

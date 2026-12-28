@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 
 export type ItemState = Map<string, unknown>;
 
-const lazyListItemContext = createContext<ItemState | null>(null);
+export const lazyListItemContext = createContext<ItemState | null>(null);
 
 export const LazyListItemProvider = lazyListItemContext.Provider;
 

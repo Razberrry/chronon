@@ -24,11 +24,6 @@ const measureWidth = (element: HTMLElement, box: Box): number => {
   return box === "border-box" ? width + edges : Math.max(0, width - edges);
 };
 
-/**
- * Tracks the width of one element out of all those registered: the earliest
- * preferred one, or the earliest of any kind if none is preferred. The next in
- * line takes over when it is removed. `width` is undefined until measured.
- */
 export const useElementWidth = (box: Box) => {
   const elementRef = useRef<HTMLElement | null>(null);
   const candidatesRef = useRef(new Map<HTMLElement, boolean>());
@@ -74,8 +69,6 @@ export const useElementWidth = (box: Box) => {
     [observeBestCandidate]
   );
 
-  // For a single element. Elements that share a measurement should use
-  // `register`, because a ref callback can't tell which element was removed.
   const setRef = useCallback(
     (element: HTMLElement | null) => {
       if (!element) {

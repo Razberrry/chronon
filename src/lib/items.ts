@@ -43,7 +43,6 @@ export const mapItemsToFullDaySpans = (
   items: readonly ItemDefinition[],
   span?: Span
 ): ItemDefinition[] =>
-  // Expanded first: an item can be visible only through its full-day span.
   [
     ...filterItemsBySpan(
       items.map(

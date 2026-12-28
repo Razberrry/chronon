@@ -18,11 +18,9 @@ export const useTimelineGeometry = (): TimelineGeometry => {
   }, []);
 
   const viewport = useElementWidth("content-box");
-  // Includes padding and border: it is the space the sidebar takes in a row.
   const sidebar = useElementWidth("border-box");
 
-  // Kept while no row is mounted, such as when a list suspends, so that the
-  // axis doesn't jump.
+  // Keep the last widths while there are no rows, so the axis doesn't jump.
   const widthsRef = useRef({ viewportWidth: 0, sidebarWidth: 0 });
   if (viewport.width !== undefined) {
     widthsRef.current = {

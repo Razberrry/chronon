@@ -26,7 +26,6 @@ export const useVisibleTimelineItems = ({
 }: UseVisibleTimelineItemsParams): UseVisibleTimelineItemsResult => {
   const { range } = useTimelineContext();
 
-  // Rounded because zooming produces fractional milliseconds.
   const isWeekly =
     Math.round(range.end - range.start) >= hoursToMilliseconds(7 * 24);
 

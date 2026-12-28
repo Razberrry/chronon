@@ -1,8 +1,6 @@
 import { copyFileSync } from "node:fs";
 import { dts } from "rollup-plugin-dts";
 
-// Bundles the declarations into one file, so they resolve in every
-// `moduleResolution` mode, and copies it for `require()` users.
 export default {
   input: "dist/types/index.d.ts",
   output: { file: "dist/index.d.ts", format: "es" },
