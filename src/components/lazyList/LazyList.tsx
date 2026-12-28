@@ -12,13 +12,18 @@ import { lazyListMountedContext } from "./lazyListMountedContext";
 import { type ItemState, LazyListItemProvider } from "./useLazyListState";
 import { useScrollParent } from "./useScrollParent";
 
-const OVERSCAN_PIXELS = 200;
+const DEFAULT_OVERSCAN_PIXELS = 200;
 
 export interface LazyListProps {
   children: React.ReactNode;
+  /** How many pixels beyond the visible area stay mounted, above and below. */
+  overscan?: number;
 }
 
-const LazyList: React.FC<LazyListProps> = ({ children }) => {
+const LazyList: React.FC<LazyListProps> = ({
+  children,
+  overscan = DEFAULT_OVERSCAN_PIXELS,
+}) => {
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
   const scrollParent = useScrollParent(container);
   const itemStates = useRef(new Map<React.Key, ItemState>());
@@ -57,7 +62,7 @@ const LazyList: React.FC<LazyListProps> = ({ children }) => {
             data={items}
             customScrollParent={scrollParent ?? undefined}
             useWindowScroll={!scrollParent}
-            increaseViewportBy={OVERSCAN_PIXELS}
+            increaseViewportBy={overscan}
             computeItemKey={(index, item) => item.key ?? index}
             itemContent={(index, item) => (
               <LazyListItemProvider value={getItemState(item.key ?? index)}>
