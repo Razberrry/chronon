@@ -36,7 +36,7 @@ export const useElementWidth = (box: Box) => {
   const releaseRefElement = useRef<(() => void) | null>(null);
   const [width, setWidth] = useState<number | undefined>(undefined);
 
-  const observeBestCandidate = useCallback(() => {
+  const observeBestCandidate = useCallback((keepWidth = false) => {
     const candidates = [...candidatesRef.current];
     const best = candidates.find(([, preferred]) => preferred) ?? candidates[0];
     const element = best?.[0] ?? null;
@@ -47,7 +47,7 @@ export const useElementWidth = (box: Box) => {
     elementRef.current = element;
 
     if (!element) {
-      setWidth(undefined);
+      if (!keepWidth) setWidth(undefined);
       return;
     }
 
@@ -66,9 +66,9 @@ export const useElementWidth = (box: Box) => {
       candidatesRef.current.set(element, preferred);
       observeBestCandidate();
 
-      return () => {
+      return (keepWidth) => {
         candidatesRef.current.delete(element);
-        observeBestCandidate();
+        observeBestCandidate(keepWidth);
       };
     },
     [observeBestCandidate]

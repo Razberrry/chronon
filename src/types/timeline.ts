@@ -36,11 +36,12 @@ export type ZoomLimitsConfig = Partial<ZoomLimits>;
 /**
  * Offers an element for width measurement and returns a function that withdraws
  * it. Elements that aren't `preferred` are used only when no other is available.
+ * Withdrawing with `keepWidth` keeps the last width if no element is left.
  */
 export type RegisterElement = (
   element: HTMLElement,
   preferred?: boolean
-) => () => void;
+) => (keepWidth?: boolean) => void;
 
 export interface TimelineGeometry {
   timelineRef: MutableRefObject<HTMLElement | null>;

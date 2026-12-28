@@ -94,11 +94,13 @@ export const useTimelinePointerPan = ({
     };
 
     function handlePointerDown(event: PointerEvent): void {
+      // Every press starts afresh. A touch drag isn't followed by a click, so
+      // what it left behind would otherwise cancel this press's click.
+      suppressNextClick = false;
       if (event.button !== 0) return;
       if (phase !== "idle") return;
       if (isTextControl(event.target)) return;
 
-      suppressNextClick = false;
       phase = "pressed";
       activePointerId = event.pointerId;
       pointerDownClientX = event.clientX;

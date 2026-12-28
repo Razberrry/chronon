@@ -202,7 +202,7 @@ function Group({ group }: { group: GroupData }) {
 - The value belongs to the `LazyList` child the component is in, found by that child's `key`.
 - For more than one value per child, pass a name: `useLazyListState(0, "page")`.
 - Outside a `LazyList` it behaves like `useState`.
-- Values reset when the `LazyList` itself unmounts.
+- Values reset when their child is removed from the list, or when the `LazyList` itself unmounts.
 
 `VirtualizedRow` is different: it virtualizes the lanes inside a single row.
 
